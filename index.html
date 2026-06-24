@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>TYTBİTİR – TYT Takip</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0F1629;color:#F8FAFC;min-height:100vh;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:#0F1629;}
+::-webkit-scrollbar-thumb{background:#2D3F5E;border-radius:99px;}
+input,textarea,select{font-family:inherit;}
+button{font-family:inherit;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+
+
+<!-- React -->
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react" charset="UTF-8">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+// ══════════════════════════════════════════════════════
+// KULLANICILAR
+// ══════════════════════════════════════════════════════
+const USERS = {
+  ogrenci1: { password: "ogrenci1", label: "Öğrenci 1", color: "#3B82F6", avatar: "1" },
+  ogrenci2: { password: "ogrenci2", label: "Öğrenci 2", color: "#A855F7", avatar: "2" },
+};
+
+// ══════════════════════════════════════════════════════
+// ÖZLÜ SÖZLER (365 adet)
+// ══════════════════════════════════════════════════════
+const QUOTES = [
+"Başarı, her gün küçük çabaların tekrarlanmasından oluşur. — Robert Collier",
+"Zorluklar olmadan hayat anlamsızlaşır. — Immanuel Kant",
+"Çalışmak, şansı yakalamaya hazırlanmaktır. — Seneca",
+"Bugün yapabileceğini yarına bırakma. — Benjamin Franklin",
+"Hayal kurmak yetmez, çalışmak da şart. — Johann Wolfgang von Goethe",
+"Başarısızlık, başarıya giden yolun taşlarıdır. — C. S. Lewis",
+"Her uzman, bir zamanlar acemiydi. — Helen Hayes",
+"İnsanın en büyük düşmanı tembelliğidir. — Yunus Emre",
+"Önce düşün, sonra konuş, en son yaz. — Polibios",
+"Çok okuyan çok bilmez, iyi anlayan çok bilir. — Mevlana",
+"Yükselmek istiyorsan alçakgönüllü ol. — Hz. Ali",
+"Sabır, acılığı tatlıya çevirir. — Türk Atasözü",
+"Azimle çalışan başarıya ulaşır. — Atatürk",
+"Hedefsiz gemi için hiçbir rüzgar elverişli değildir. — Seneca",
+"Başarı tesadüf değil, sürekli çabanın sonucudur. — Colin Powell",
+"Öğrenmek için hiçbir zaman geç değildir. — Malcolm S. Forbes",
+"Bilgi güçtür. — Francis Bacon",
+"Eğitim, hayatın en güzel yatırımıdır. — Benjamin Franklin",
+"Kendine inan, yarısını başarmışsın demektir. — Theodore Roosevelt",
+"Küçük adımlar büyük yolculuklar başlatır. — Lao Tzu",
+"Düş, inan, başar. — Walt Disney",
+"Engeller hedefleri göremeyenlerin terk ettiği şeylerdir. — Vince Lombardi",
+"Her başarı, küçük bir cesaretle başlar. — Anais Nin",
+"Sabah uyandığında yaşamaya değer bir sebebin olsun. — Nietzsche",
+"Başarının sırrı, başlamaktır. — Mark Twain",
+"İyi bir zihin, iyi bir araçtır. — Francis Bacon",
+"Zaman, en değerli servetindir. — Theophrastus",
+"Hayatın anlamı, kendinizi bulmak değil kendinizi yaratmaktır. — George Bernard Shaw",
+"Güçlük görmeden güç kazanılmaz. — Türk Atasözü",
+"Kitap, insanın en iyi arkadaşıdır. — Thomas Carlyle",
+"Okuduğunu anlamak, okumaktan daha önemlidir. — Thomas Carlyle",
+"Başarıya giden yol daima inşaat halindedir. — Lily Tomlin",
+"Zeki olan değil, çalışan kazanır. — Thomas Edison",
+"Çalışmak ibadettir. — Hz. Muhammed",
+"Bilgisiz cesaret, kör bir at gibidir. — Türk Atasözü",
+"İnsan ne kadar öğrenirse, o kadar az bildiğini anlar. — Albert Einstein",
+"Bugün acı çek, yarın şampiyon ol. — Muhammad Ali",
+"Sınırların sadece hayal gücündedir. — Les Brown",
+"Değişim istemek yetmez, emek vermek gerek. — Jim Rohn",
+"Bir şeyi öğrenmek istiyorsan onu öğret. — Seneca",
+"İmkansız yalnızca yeterince denemeyenler için vardır. — Brown",
+"Azim ve irade, yeteneği yener. — Winston Churchill",
+"Hayaller, çalışmayla gerçeğe dönüşür. — Thomas A. Edison",
+"Başarıya ulaşmak için hayal kurmak şarttır. — Carl Sandburg",
+"Yılmadan çalışmak, başarının anahtarıdır. — Atatürk",
+"Düşüncelerini değiştir, hayatını değiştirirsin. — William James",
+"Gerçek bilgi, deneyimle kazanılır. — Albert Einstein",
+"Zihninizi açık tutun, öğrenmeye devam edin. — Maya Angelou",
+"Başarmak için denemeyi sürdürmek gerekir. — Winston Churchill",
+"Bir dahi, bitmez tükenmez bir azimden ibarettir. — Thomas Carlyle",
+"Her zaman daha iyisi mümkündür. — Türk Atasözü",
+"Sana inanan tek kişi sen olsan bile devam et. — Robin Sharma",
+"Dün dersin al, bugün yaşa, yarına hazırlan. — Dale Carnegie",
+"Başarısız olmaktan korkmak, başarısız olmaktan daha kötüdür. — Francis Bacon",
+"Geri dönüp bakacak cesareti olan ileriye bakabilir. — Maya Angelou",
+"Kendinizi geliştirmek için asla vazgeçmeyin. — Norman Vincent Peale",
+"İnanç, dağları yerinden oynatır. — Hz. İsa",
+"Yüksek hedefler, yüksek çabalar gerektirir. — Aristoteles",
+"Kaybetmek öğretir, kazanmak motive eder. — Türk Atasözü",
+"Bilmek yetmez, uygulamak gerekir. — Goethe",
+"Bir şeyi doğru yapmak için önce onu yanlış yapmak gerekebilir. — Türk Atasözü",
+"Aklınızı kullanın, o sizin en büyük silahınız. — Albert Einstein",
+"Çalışkanlık, zekadan daha değerlidir. — Thomas Edison",
+"Hayatta en gerçek yol gösterici bilimdir. — Atatürk",
+"Okumak, insanı tam yapar. — Francis Bacon",
+"Bir gün değil, bugün. — Alan Lakein",
+"Zirveye ulaşmak için her gün bir adım at. — Vince Lombardi",
+"Başarının yolu, disiplinden geçer. — Lee Iacocca",
+"Kendini tanımak, bilgeliğin başıdır. — Socrates",
+"Bilgelik, yaşanmış deneyimlerin meyvasıdır. — Aristoteles",
+"Küçük hedefleri olanlar küçük başarılar elde eder. — Michelangelo",
+"En uzun yolculuk bile tek bir adımla başlar. — Lao Tzu",
+"Her gün yeni bir şey öğren. — Türk Atasözü",
+"Zorluklar sizi güçlendirir. — Friedrich Nietzsche",
+"Elinizden gelenin en iyisini yapın. — Winston Churchill",
+"Vazgeçmek, başlamamaktan daha kötüdür. — Seneca",
+"Bugün yaptığın şey yarınki kimliğini belirler. — Brian Tracy",
+"İmkansız, büyük keşiflerin babasıdır. — Les Brown",
+"Cesaret, korkunun olmadığı değil, korkuya rağmen devam etmektir. — Mark Twain",
+"Bir ömürlük öğrenme, bir ömürlük gelişmedir. — Benjamin Franklin",
+"Hedeflerine odaklan, engeller kendiliğinden kaybolur. — Henry Ford",
+"Başarı bir yolculuktur, varış noktası değil. — Arthur Ashe",
+"Zirveye tırmanmak zordur, ama manzarası muhteşemdir. — Winston Churchill",
+"Çok çalış ki uyurken bile rüyaların gerçek olsun. — Kevin Hart",
+"Her sabah yeni bir başlangıçtır. — Türk Atasözü",
+"Sınırlarını zorla, yoksa sınırların seni zorlar. — Les Brown",
+"Başarı, şans değil, düzenli çalışmanın ürünüdür. — Thomas Jefferson",
+"İnsan aklını kullandığı kadar insandır. — Platon",
+"Okumak, zihnin en iyi egzersizidir. — Joseph Addison",
+"Çalışanın yanında durun. — Hz. Ali",
+"Doğru yoldaysanız, durmak yanlıştır. — Theodore Roosevelt",
+"Kararlılık, başarının yarısıdır. — George Herbert",
+"İnancını kaybetme, başarı kapıda olabilir. — Harriet Beecher Stowe",
+"Sorular, cevapların kapısını açar. — Voltaire",
+"Öğrenmek bir hazinedir, sahibine her yerde eşlik eder. — Çin Atasözü",
+"Hayatı anlayan, zamanı iyi kullanır. — Seneca",
+"Sabır taşı çatlatır. — Türk Atasözü",
+"Çalışmak, hayatın tuzunu biberi değil temelidir. — Atatürk",
+"Ne kadar az bilirsen, o kadar çok konuşursun. — Türk Atasözü",
+"Başarı kendini hazır hissedenlere gelir. — Oprah Winfrey",
+"Hedefsiz yaşam, pusulasız gemi gibidir. — Thomas Carlyle",
+"Her gün biraz daha iyi ol. — Confucius",
+"Düşünmek enerji gerektirir; bu yüzden az insan düşünür. — Albert Einstein",
+"Zamanın kıymetini bil, onu boşa harcama. — Napoleon Bonaparte",
+"Bir şeyi seversen, onu iyi yaparsın. — Voltaire",
+"Hedefe ulaşmak için engelleri görmezden gel. — Henry Ford",
+"Ertelemek, başarısızlığın en büyük sebebidir. — Victor Kiam",
+"Günde bir sayfa bile okuma, ufkunu genişletir. — Türk Atasözü",
+"Yarın değil, şimdi başla. — Pablo Picasso",
+"Azimli insan, imkansızı mümkün kılar. — Napoleon Bonaparte",
+"Sınav, bitmeden bırakılmaz. — Türk Atasözü",
+"Çalışmak başarının, tembellik başarısızlığın habercisidir. — Epictetus",
+"Bir şeyi anlamak için onu başkasına anlat. — Richard Feynman",
+"Öğrenme, doğumda başlar, ölümde biter. — Aristoteles",
+"Bugünün çabası, yarının zaferidir. — Türk Atasözü",
+"Kendinize yatırım yapın; en iyi yatırım budur. — Warren Buffett",
+"Zihninizi besleyin, bedeniniz takip eder. — Jim Rohn",
+"Her şey mümkündür, yeter ki inan. — Dale Carnegie",
+"Başarı, doğru alışkanlıkların birikmesidir. — Aristoteles",
+"Hayatı kısaltan şey, zamanı boşa harcamaktır. — Seneca",
+"Gücünüzün farkına varın, o sizi şaşırtacak. — Theodore Roosevelt",
+"Düşünceli insan, adımını sağlam atar. — Türk Atasözü",
+"İnsanın değeri, yaptığı işin kalitesindedir. — Thomas Carlyle",
+"Bugünün çalışması, yarının özgürlüğüdür. — Jim Rohn",
+"Mükemmel olmak değil, ilerlemek önemlidir. — Winston Churchill",
+"Kendin için değilsen, kim senin için olacak? — Hillel",
+"Azimle çalış; başarı kaçamaz. — Michael Jordan",
+"Sabah erken kalkan, fırsatı erken yakalar. — Benjamin Franklin",
+"Sınavdan kaçma, üstesinden gel. — Türk Atasözü",
+"Kendini başkalarıyla kıyaslama, dünkü halinle kıyasla. — Jordan Peterson",
+"Büyük işler, küçük adımlarla başlar. — Lao Tzu",
+"Öğrendiğini uygula, uyguladığını öğret. — Aristoteles",
+"Güçlü olmak değil, güçlü kalmak önemlidir. — Muhammad Ali",
+"En iyi strateji, düzenli çalışmaktır. — Pythagoras",
+"Meydan okuma olmadan gelişme olmaz. — Frank A. Clark",
+"Bir hedef, belirli bir tarihe sahip bir hayaldir. — Napoleon Hill",
+"Çalışmak övünç, tembellik utanç verir. — Atatürk",
+"Fırsatlar yaratılır, bulunmaz. — Chris Grosser",
+"Disiplin, hayal ettiğin kişi ile olduğun kişi arasındaki köprüdür. — Jim Rohn",
+"Bir öğrenci her zaman öğretmenden daha fazlasını öğrenebilir. — John Dewey",
+"Zorlu anlar, en güzel karakteri oluşturur. — C. S. Lewis",
+"Düşün, çalış, inan. — Norman Vincent Peale",
+"Büyük zaferlerin ardında büyük çabalar yatar. — Virgil",
+"Her sınav bir öğrenmedir. — Türk Atasözü",
+"Bırakma, devam et, başarıyı bulacaksın. — Calvin Coolidge",
+"Hayatın en büyük hatası, hiç hata yapmamaktan korkmaktır. — Elbert Hubbard",
+"Dürüstlük, başarının temelidir. — Mary Baker Eddy",
+"Sabır ve azim, her şeyi mümkün kılar. — John Quincy Adams",
+"Geleceğini tahmin etmenin en iyi yolu onu yaratmaktır. — Abraham Lincoln",
+"Eğitim, zihnin jimnastiğidir. — Aristoteles",
+"Okumak, dünyayı büyütür. — Jorge Luis Borges",
+"Kendinize olan güveni kaybetmeyin. — Albert Schweitzer",
+"Asla pes etme; büyük şeyler zaman alır. — Napoleon Hill",
+"Gerçek başarı, başkalarına da başarı getirmektir. — Booker T. Washington",
+"Hayatın en büyük mucizesi öğrenebilmektir. — Albert Einstein",
+"Bir dakika bile boşa geçirme. — Benjamin Franklin",
+"Yanlış yapma korkusu, doğru yapmayı engeller. — John Dewey",
+"Çalışmak, geleceğe yapılan en güzel yatırımdır. — Thomas Edison",
+"Her gün bir kitap okumak, her gün bir kapı açmaktır. — Türk Atasözü",
+"Gelişmek için rahatsız olmaya hazır ol. — Tony Robbins",
+"Başarı, hazırlık fırsatla buluştuğunda olur. — Oprah Winfrey",
+"Sınırlarını zorlamak seni güçlendirir. — Robin Sharma",
+"Hata yapmak insani, öğrenmek ise bilgecedir. — Alexander Pope",
+"Zor sorular, kolay sorulardan daha öğreticidir. — Türk Atasözü",
+"İrade, başarının en büyük motorudur. — Napoleon Bonaparte",
+"Hayatı yaşarken öğren, öğrenirken de yaşa. — Mahatma Gandhi",
+"Motivasyon seni başlatır, alışkanlık seni götürür. — Jim Ryun",
+"Her başarı bir sonrakinin basamağıdır. — Winston Churchill",
+"Zihnini dinlendirmek de bir çalışmadır. — Türk Atasözü",
+"Başarının en kısa yolu, doğru yoldur. — Marcus Aurelius",
+"Hayalin büyük olsun, çalışman daha büyük. — Türk Atasözü",
+"Bitmez tükenmez merak, bilginin kaynağıdır. — Albert Einstein",
+"Ne kadar çok öğrenirsen, o kadar çok seçeneğin olur. — Malala Yousafzai",
+"Sabah uyanışın, bir fırsatın başlangıcıdır. — Türk Atasözü",
+"Çalışmak, kaderine itiraz etmektir. — Atatürk",
+"Söz gümüşse, sükut altındır. — Türk Atasözü",
+"Büyük rüyalar, büyük bedeller ister. — Türk Atasözü",
+"İlk adım en önemli adımdır. — Pythagoras",
+"Zorluklara gülümse, onlar seni olgunlaştırır. — Friedrich Nietzsche",
+"Azimle çalış, şans seni bulur. — Seneca",
+"Bilinç, ilk adım; eylem, ikinci adımdır. — Tony Robbins",
+"Bilgi, paylaşıldıkça çoğalır. — Francis Bacon",
+"Başarı kısa vadede değil, uzun vadede ölçülür. — John Wooden",
+"Her gün bir adım at, yolun sonuna varacaksın. — Türk Atasözü",
+"Önünüzü aydınlatmak için geçmişinizden ders alın. — Edmund Burke",
+"Hep iyiyi ara, iyiyi bulursun. — Türk Atasözü",
+"Yaptığın her şeyi en iyi şekilde yap. — Colossians 3:23",
+"Bir düşünce bin sözden güçlüdür. — Çin Atasözü",
+"Kendine zaman ver, büyüyeceksin. — Türk Atasözü",
+"Küçük zaferler büyük galibiyet getirir. — Türk Atasözü",
+"Bilmek bir şey, yapmak başka bir şeydir. — Aristoteles",
+"Kendinizi zorlamadan büyüyemezsiniz. — Wayne Dyer",
+"Zaman yönetimi, hayat yönetimidir. — Brian Tracy",
+"Soruyu sormayan cevabı bulamaz. — Türk Atasözü",
+"Kitaplar, insanlığın en büyük mirasıdır. — Carl Sagan",
+"Başarı, hiç vazgeçmemekle gelir. — Babe Ruth",
+"Kendinizi geliştirmek için sabırsız olun. — Andrew Carnegie",
+"Her zorlukta bir fırsat yatar. — Albert Einstein",
+"İnsanın en büyük başarısı, kendini aşmasıdır. — Friedrich Nietzsche",
+"Karanlığı lanetleme, bir mum yak. — Çin Atasözü",
+"Emek olmadan başarı olmaz. — Türk Atasözü",
+"Dün geçti, yarın belirsiz; bugün elindedir. — Thomas Carlyle",
+"Başarı, sürekli yapılan küçük şeylerin toplamıdır. — Aristoteles",
+"Geleceğe yönelik en iyi çalışma, bugün yapılır. — Türk Atasözü",
+"Düşüncen ne ise, o olursun. — Marcus Aurelius",
+"Üretken olmak, varoluşun en güzel biçimidir. — Johann Wolfgang von Goethe",
+"Dünya sana eğilmez; sen dünyaya eğilirsin. — Türk Atasözü",
+"Yılmazsan yenilmezsin. — Türk Atasözü",
+"Kaliteli zaman, miktardan değerliyken bile kıymetlidir. — Stephen Covey",
+"Hayali olmayanın planı olmaz. — Türk Atasözü",
+"Küçük adımlar atmaya devam et, zirveye ulaşırsın. — Nelson Mandela",
+"Her soru yeni bir öğrenme fırsatıdır. — Albert Einstein",
+"Aklın sınırı yoktur. — Nikola Tesla",
+"Bugün korktuğun şey yarın sevinç olabilir. — Türk Atasözü",
+"İyi bir öğrenci olmak, iyi bir insan olmaktır. — John Dewey",
+"Ders çalışmak, geleceğe mektup yazmaktır. — Türk Atasözü",
+"Cesaret, akılla buluşunca zafere dönüşür. — Atatürk",
+"Hiçbir şey imkansız değildir. — Audrey Hepburn",
+"Ağır ama sağlam adımlar, çabuk ama boş adımlardan iyidir. — Türk Atasözü",
+"Başarıya giden yol, hep çalışmaktan geçer. — Thomas Edison",
+"Güçlükler karakteri ortaya çıkarır. — Epictetus",
+"Doğru kararlar, doğru düşüncelerle başlar. — Winston Churchill",
+"Her hata seni bir adım öne taşır. — Thomas Edison",
+"Kendinizi her gün biraz daha zorlayın. — Bruce Lee",
+"Bugün yaptığın şey, yarın kim olacağını belirler. — Mahatma Gandhi",
+"Sınav kaygısı, hazırlıksızlığın belirtisidir. — Türk Atasözü",
+"En büyük engel, başlamaya cesaret edememektir. — Türk Atasözü",
+"Bir kitap bitirmek, bir dünya kazanmaktır. — Türk Atasözü",
+"Zorluklarla yüzleş, güçlenirsin. — Robert Collier",
+"Her geçen gün yeni bir fırsat sunar. — Türk Atasözü",
+"Başarı, mükemmelliğe değil, tutarlılığa bağlıdır. — Robin Sharma",
+"Kendine yatırım yap, en iyi yatırım budur. — Benjamin Franklin",
+"Azimkâr insan, zirveyi aşağıdan değil yanından görür. — Türk Atasözü",
+"Her sabah aynı heyecanla kalk. — Türk Atasözü",
+"Çalışmak yorar ama pişmanlık daha çok yorar. — Türk Atasözü",
+"Başarıya ulaşmak için yolunu bul veya yap. — Hannibal",
+"Öğrenmek asla geç değildir. — Türk Atasözü",
+"Uyumak öğrenmeyi bitirir, kalkmak başlatır. — Türk Atasözü",
+"Eğer bilmiyorsan öğren; eğer biliyorsan uygula. — Confucius",
+"Çok çalışmak çok bilmek değil; doğru çalışmak çok bilmektir. — Türk Atasözü",
+"Küçük hedefe, küçük çaba yeterlidir; büyük hedef büyük çaba ister. — Türk Atasözü",
+"Başarıya giden yol, kendinize olan inançtan geçer. — Oprah Winfrey",
+"Mümkün olan her şeyi öğren, imkansız diye bir şey yoktur. — Türk Atasözü",
+"Disiplin bugün acıtır, yarın zafer getirir. — Jim Rohn",
+"Uykuyu kes, kitabı aç. — Türk Atasözü",
+"İlerleme, durgunluğun panzehiridir. — Türk Atasözü",
+"Azim, yetenekten daha güçlüdür. — Tim Notke",
+"Bir gün 'keşke başlasaydım' deme, bugün başla. — Türk Atasözü",
+"Yorgunken durmak, bitince dinlenmek değildir. — Türk Atasözü",
+"Emeksiz yemek, haksız kazanç gibidir. — Türk Atasözü",
+"Hayatta en büyük yatırım kendinize yapılandır. — Henry David Thoreau",
+"Kitap okumayan aydınlanamaz. — Türk Atasözü",
+"Doğru öğrenmek, çok öğrenmekten değerliyken bile kıymetlidir. — Türk Atasözü",
+"Sınav stresi, hazırlığın eksikliğinin sesidir. — Türk Atasözü",
+"Çalışmak hem görev hem de zevktir. — Türk Atasözü",
+"Başaramazsın diyenlere en güzel cevap başarmaktır. — Atatürk",
+"Kendinizi başkalarının hayatlarına göre şekillendirmeyin. — Steve Jobs",
+"Zaferin tadı, emekle çarpılır. — Türk Atasözü",
+"Bir öğrencinin en büyük düşmanı ertelemedir. — Türk Atasözü",
+"Okul biter, öğrenme bitmez. — Türk Atasözü",
+"Her konu anlaşılabilir; yeter ki sabırla çalışılsın. — Türk Atasözü",
+"Cehalet korkutucu, bilgisizlik seçimdir. — Türk Atasözü",
+"Sürekli gelişen kişi asla durgunlaşmaz. — Türk Atasözü",
+"Bugün aldığın her not yarın bir fark yaratır. — Türk Atasözü",
+"Başarılı öğrenci, planlı çalışan öğrencidir. — Türk Atasözü",
+"Sevmediğin konuyu sev: onu anlamaya çalış. — Türk Atasözü",
+"Kısa yoldan giden uzun yolda kalır. — Türk Atasözü",
+"Güçlük çektiğin yer, büyüdüğün yerdir. — Türk Atasözü",
+"Ders çalışmak bir sanattır; her gün biraz daha mükemmelleşir. — Türk Atasözü",
+"Bir adım at, diğer adımlar kendiliğinden gelir. — Martin Luther King Jr.",
+"Kariyer, bugünkü çalışmaların yarınki meyvesidir. — Türk Atasözü",
+"Başarı bir seçimdir; bugün seç. — Türk Atasözü",
+"Zor sorular kolay hayatlar getirir. — Türk Atasözü",
+"Sağlam öğrenme, hızlı öğrenmeden değerliyken bile kıymetlidir. — Türk Atasözü",
+"Hedefine inan, yolunu bul. — Paulo Coelho",
+"Başarı korkudan değil, cesurca çalışmaktan doğar. — Türk Atasözü",
+"Notun değil, bilgin önemlidir. — Türk Atasözü",
+"Doğru çalışmak, uzun çalışmaktan iyidir. — Türk Atasözü",
+"Kendin için en iyisini iste. — Türk Atasözü",
+"Vazgeçmek anlık rahatlık, pişmanlık ömürlük acıdır. — Türk Atasözü",
+"YKS bir engel değil, bir kapıdır. — Türk Atasözü",
+"Her soruyu çözdüğünde bir parça büyürsün. — Türk Atasözü",
+"Kitap bitirmek, dünya fethetmektir. — Türk Atasözü",
+"Gece uyumak için değil, sabah için dinlen. — Türk Atasözü",
+"Çalışmak bir yaşam biçimidir. — Atatürk",
+"İlk adımını bugün at. — Türk Atasözü",
+"Başarı bir gün değil, her gün kazanılır. — Türk Atasözü",
+"Sana hayır diyenlere evet diyerek cevap ver. — Türk Atasözü",
+"Sınav anında değil, çalışma anında kazanılır. — Türk Atasözü",
+"Azim, başarının en sessiz gücüdür. — Türk Atasözü",
+"Her soru cevabın yarısıdır. — Türk Atasözü",
+"Kaybettiğin zamanı geri almak için iki kat çalış. — Türk Atasözü",
+"Hedefin büyük olsun ki küçük başarılar bile heyecan versin. — Türk Atasözü",
+"Boş gün olmaz, verimli gün olur. — Türk Atasözü",
+"Sınav, emeğinin aynasıdır. — Türk Atasözü",
+];
+
+// ══════════════════════════════════════════════════════
+// MÜFREDAт VERİSİ — 9. VE 10. SINIF
+// ══════════════════════════════════════════════════════
+const CURRICULUM = {
+  "Matematik": {
+    "9. Sınıf": {
+      "Sayılar": ["Gerçek Sayıların Üslü ve Köklü Gösterimleri","Gerçek Sayı Aralıkları","Sayı Kümeleri ve İşlem Özellikleri","İki Kare Farkı ve Tamkare Özdeşlikleri"],
+      "Nicelikler ve Değişimler": ["Doğrusal Fonksiyonlar ve Mutlak Değer","Fonksiyonların Nitel Özellikleri","Doğrusal Denklem ve Eşitsizlikler"],
+      "Algoritma ve Bilişim": ["Algoritma Temelli Problemler","Mantık Bağlaçları ve Niceleyiciler"],
+      "Geometrik Şekiller": ["Üçgende Açı ve Kenarla İlgili Özellikler","Üçgende Açı Özellikleri Arasındaki İlişkiler","Üçgende Kenar Özellikleri Arasındaki İlişkiler"],
+      "Eşlik ve Benzerlik": ["Yansıma, Öteleme ve Dönme Dönüşümleri","Üçgenlerde Eşlik ve Benzerlik Koşulları"],
+      "İstatistik ve Olasılık": ["Tek Nicel Değişken İçeren İstatistiksel Problem","Verileri Toplama ve Analiz","Bulgulara Ulaşma ve Yorumlama","İstatistiksel Görsel","Özet, Sonuç, Çıkarım Değerlendirme"],
+    },
+    "10. Sınıf": {
+      "Sayılar": ["EBOB – Asal Çarpanlar ve Bölenler","EKOK – Ortak Katların En Küçüğü","Doğal Sayıların Bölümünden Kalanlar"],
+      "Fonksiyonlar": ["Fonksiyon Olma Şartları","Fonksiyonların Nitel Özellikleri","Doğrusal Fonksiyon – Ters Fonksiyon","Karesel Fonksiyon – Ters Fonksiyon","Karekök Fonksiyon – Ters Fonksiyon","Rasyonel Fonksiyon – Ters Fonksiyon","Doğrusal Denklem ve Eşitsizlikler","Karesel Denklem ve Eşitsizlikler","Karekök Denklem ve Eşitsizlikler","Rasyonel Denklem ve Eşitsizlikler"],
+      "Geometri ve Analitik": ["Üçgenler ve Trigonometri","Nokta ve Doğrunun Analitiği"],
+      "Sayma ve Olasılık": ["Sayma Stratejileri ve Algoritmik Dil","Koşullu Olasılık","İki Kategorik Değişken İçeren Dağılımlar"],
+    },
+  },
+  "Kimya": {
+    "9. Sınıf": {
+      "Kimya Hayattır": ["Günlük Hayatta Kimya","Kimyasal Maddelerin Kullanımı ve Güvenlik","Kimyanın Alt Disiplinleri","Kimya Alanında Kariyer Olanakları"],
+      "Atomdan Periyodik Tabloya": ["Atom Teorileri ve Atomun Yapısı","Atom Orbitalleri ve Elektron Dizilimi","Periyodik Tabloda Yer Bulma","Periyodik Özellikler"],
+      "Bağlar ve Etkileşimler": ["Metalik Bağ","İyonik Bağ","Kovalent Bağ","Lewis Nokta Yapısı","Molekül Polarlığı ve Apolarlığı","Bileşiklerin Adlandırılması"],
+      "Maddenin Halleri": ["Moleküller Arası Etkileşimler","Katılar ve Özellikleri","Sıvılar ve Özellikleri"],
+      "Sürdürülebilirlik": ["Nanoparçacıklar ve Ekolojik Sürdürülebilirlik","Metal Nanoparçacıklar","Metal/Alaşım/Nanoparçacıkların Çevresel Etkileri","Yeşil Kimyanın Atık Önleme İlkesi"],
+    },
+    "10. Sınıf": {
+      "Kimyasal Tepkimeler": ["Kimyasal Tepkimelerin Oluşumu","Kimyasal Tepkime Türleri","Mol Kavramı","Stokiyometrik Hesaplamalar"],
+      "Gazlar": ["Gazların Özellikleri","Gaz Yasaları","İdeal Gaz Yasası","Graham Difüzyon ve Efüzyon Yasası"],
+      "Çözeltiler": ["Çözünme Süreci","Derişim Birimleri","Çözünürlük ve Etkileyen Faktörler","Çözeltilerin Sınıflandırılması","Koligatif Özellikler"],
+      "Yeşil Kimya": ["Çevresel ve Ekonomik Sürdürülebilirlik"],
+    },
+  },
+  "Fizik": {
+    "9. Sınıf": {
+      "Fizik Bilimine Giriş": ["Fizik Bilimi","Fizik Biliminin Alt Dalları","Fizik Bilimine Yön Verenler","Fizikle İlgili Kariyer Keşfi"],
+      "Kuvvet ve Hareket": ["Temel ve Türetilmiş Nicelikler","Skaler ve Vektörel Nicelikler","Vektörler","Doğadaki Temel Kuvvetler","Hareket ve Hareket Türleri"],
+      "Akışkanlar": ["Basınç","Sıvılarda Basınç","Açık Hava Basıncı","Kaldırma Kuvveti","Bernoulli İlkesi"],
+      "Enerji ve Isı": ["Enerji, Isı ve Sıcaklık İlişkisi","Isı-Öz Isı-Isı Sığası","Hâl Değişimi","Isıl Denge","Isı Aktarım Yolları","Isı İletim Hızı"],
+    },
+    "10. Sınıf": {
+      "Hareket": ["Sabit Hızlı Hareket","Sabit İvmeli Hareket","1 Boyutta Sabit İvmeli Hareket (Serbest Düşme)","2 Boyutta Sabit İvmeli Hareket"],
+      "İş, Güç, Enerji": ["İş, Enerji ve Güç","Enerji Çeşitleri ve Mekanik Enerji"],
+      "Elektrik": ["Elektrik Temel Kavramlar","Elektrik Akımı ve Devreler"],
+      "Dalgalar": ["Dalgalar Temel Kavramlar","Dalga Türleri ve Özellikleri"],
+    },
+  },
+  "Biyoloji": {
+    "9. Sınıf": {
+      "Yaşam Bilimi": ["Biyolojinin Önemi","Biyolojinin Gelişimindeki Dönüm Noktaları","Bilimin Doğası ve Araştırma Süreci","Canlıların Ortak Özellikleri"],
+      "Sınıflandırma": ["Sınıflandırmada Temel Yaklaşımlar","Üç Üst Âlem Sistemindeki Canlılar (Bakteriler, Arkeler, Ökaryotlar)","Biyoçeşitlilik"],
+      "İnorganik Moleküller": ["Su","Mineraller"],
+      "Organik Moleküller": ["Karbonhidratlar","Yağlar","Proteinler","Nükleik Asitler","Vitaminler"],
+      "Hücrenin Organizasyonu": ["Prokaryot ve Ökaryot Hücre","Hücre Zarı","Sitoplazma","Sitoplazmik Yapılar","Organeller ve Çekirdek","Hücre Zarından Madde Geçişleri","Hücreden Doku","Organ ve Sistemlerin Organizasyonu"],
+    },
+    "10. Sınıf": {
+      "Enerji ve Metabolizma": ["Canlılık için Enerjinin Önemi ve ATP","Fotosentez","Fotosentez Hızını Etkileyen Faktörler","Kemosentez"],
+    },
+  },
+  "Tarih": {
+    "9. Sınıf": {
+      "Geçmişin İnşa Süreci": ["Tarih Öğrenmenin Faydaları","Tarihin Doğası","Tarihsel Bilginin Üretim Süreci","Tarih Araştırma ve Yazımında Dijitalleşme"],
+      "Eski Çağ Medeniyetleri": ["Tarım Devrimi ve Yerleşme","Eski Çağ'da Yönetim ve Ordu","Eski Çağ Medeniyetlerinde Hukuk","Eski Çağ'da İnançlar, Bilim ve Sanat","Türklerde Konargöçer Yaşam"],
+      "Orta Çağ Medeniyetleri": ["Orta Çağ'da Kitlesel Göçler","Orta Çağ'da Yönetim ve Ordu Yapıları","Orta Çağ'daki Ticaret Yolları","Orta Çağ'da Bilim, Kültür ve Sanat"],
+    },
+    "10. Sınıf": {
+      "Türkistan'dan Türkiye'ye (1040-1299)": ["Büyük Selçuklu Devleti","Türklerin Anadolu'ya Yerleşmesi","Anadolu Selçuklu Devleti"],
+      "Beylikten Devlete Osmanlı (1299-1453)": ["Osmanlı Devleti'nin Kuruluşu","Osmanlı'nın İlk Dönem Siyasi Tarihi","Osmanlı'da Devlet Teşkilatı"],
+      "Cihan Devleti Osmanlı (1453-1683)": ["İstanbul'un Fethi ve Önemi","Osmanlı'nın Yükselme Dönemi","Kanuni Sultan Süleyman Dönemi","Osmanlı Kültür ve Medeniyeti"],
+    },
+  },
+  "Coğrafya": {
+    "9. Sınıf": {
+      "Coğrafyanın Doğası": ["Coğrafya Biliminin Konusu ve Bölümleri","Niçin Coğrafya Öğrenmeliyiz?","Coğrafya Biliminin Gelişimi"],
+      "Mekansal Bilgi Teknolojileri": ["Mekânın Aynası Haritalar","Türkiye'nin Coğrafi Konumu","Mekânsal Bilgi Teknolojilerinin Bileşenleri"],
+      "Doğal Sistemler": ["Hava Olayları ve Günlük Hayata Etkileri","İklim Sisteminin Bileşen ve Değişkenleri","İklim Türleri","İklim Sisteminde Yaşanan Değişiklikler"],
+      "Beşeri Sistemler": ["Nüfusun Tarihsel Değişimi ve Geleceği","Nüfusun Dağılışı ve Hareketleri","Demografik Dönüşüm ve Nüfus Piramitleri","Nüfusla İlgili Fırsat, Sorun ve Politikalar"],
+      "Ekonomik Faaliyetler 9": ["Ekonomik Faaliyetleri Etkileyen Coğrafi Faktörler"],
+      "Afetler 9": ["Tehlike, Risk ve Afet","Afet Türleri","Bütüncül Afet Yönetimi"],
+      "Bölgeler ve Ülkeler": ["Bölge ve Bölge Sınırı"],
+    },
+    "10. Sınıf": {
+      "Coğrafya Bilimi": ["Coğrafya Biliminin Konusu","Coğrafya Biliminin Gelişimi"],
+      "Tektonik Süreçler": ["İç Kuvvetler ve Yeryüzü Şekilleri","Dış Kuvvetler ve Yeryüzü Şekilleri"],
+      "Yerleşmeler": ["Yerleşme Türleri","Türkiye'de Yerleşme"],
+      "Ekonomik Faaliyetler 10": ["Ekonomik Faaliyetleri Etkileyen Faktörler"],
+      "Afetler 10": ["Tehlike, Risk ve Afet (10)","Afet Türleri (10)","Bütüncül Afet Yönetimi (10)"],
+      "Türk Kültürü": ["Türk Kültürünün Coğrafi Temelleri"],
+    },
+  },
+  "Din Kültürü": {
+    "9. Sınıf": {
+      "Allah-İnsan İlişkisi": ["İnsan ve İnsanın Yaratılışı","Doğruyu Arayan Bir Varlık Olarak İnsan","İbadet ve Dua Eden Bir Varlık Olarak İnsan","Kur'an'dan Mesajlar (1)"],
+      "İslam'da İnanç Esasları": ["İman ve İmanın Mahiyeti","İslam'da İman Esasları","İmanın Bireye ve Topluma Kazandırdıkları","Kur'an'dan Mesajlar (2)"],
+      "İslam'da İbadetler": ["İslam'da İbadetin Kapsamı","İslam'da Temel İbadetler","İnsan ve İbadet","Kur'an'dan Mesajlar (3)"],
+      "İslam Ahlak İlkeleri": ["İslam'da Ahlakın Mahiyeti","Ahlakın Temel Unsurları","Ahlaki Tutum ve Davranışlar","Kur'an'dan Mesajlar (4)"],
+      "Hz. Muhammed": ["Hz. Muhammed'in Beşerî ve Peygamberlik Yönü","Hz. Muhammed'in Örnekliği","Kültürümüzde Hz. Muhammed ve Ehlibeyt Sevgisi","Kur'an'dan Mesajlar (5)"],
+    },
+    "10. Sınıf": {
+      "İslam'da Varlık ve Birlik": ["Tevhit İnancı","Allah'ın Varlığı ve Birliği","İslam'da İman Esasları (10)","İslam Ahlakı (10)"],
+    },
+  },
+  "Felsefe": {
+    "9. Sınıf": {},
+    "10. Sınıf": {
+      "Felsefeye Giriş": ["Felsefenin Doğası","Felsefi Düşüncenin Özellikleri","Felsefe, Mantık ve Argümantasyon","Kavram ve Önerme","Akıl Yürütme"],
+      "Varlık ve Bilgi Felsefesi": ["Varlık Felsefesi","Bilgi Felsefesi"],
+      "Değer Felsefeleri": ["Ahlak Felsefesi","Estetik ve Sanat Felsefesi","Siyaset Felsefesi"],
+      "Din ve Bilim Felsefesi": ["Din Felsefesi","Bilim Felsefesi"],
+    },
+  },
+};
+
+// 9. sınıf Edebiyat konuları ayrı tutulur (kullanıcı ekleyebilir)
+const EDEBIYAT_9 = {
+  "1. Ünite: Giriş": ["Edebiyat Nedir?","Edebiyatın Güzel Sanatlarla İlişkisi","Edebiyatın Diğer Bilimlerle İlişkisi","Metinlerin Sınıflandırılması","İletişim Nedir?","İletişim Öğeleri","Gösterge Çeşitleri","Düşünceyi Geliştirme Yolları","Dil Nedir?","Dilin İşlevleri","Dil-Kültür İlişkisi","Dilin Kullanımından Doğan Türler"],
+  "2. Ünite: Hikâye": ["Hikaye Nedir?","Hikaye Türleri","Hikayenin Tarihsel Gelişimi","Yazım Kuralları","Noktalama İşaretleri","İsimler"],
+  "3. Ünite: Şiir": ["Şiir Nedir?","Şiir Bilgisi","Şiir Türleri","Sıfatlar"],
+  "4. Ünite: Masal / Fabl": ["Masal Nedir?","Fabl Nedir?","Dinleme Türleri","Edatlar","Bağlaçlar","Ünlemler"],
+  "5. Ünite: Roman": ["Roman Nedir?","Roman Türleri","Romanda Bakış Açıları","Romanın Yapı Unsurları","Zamirler"],
+  "6. Ünite: Tiyatro": ["Tiyatro Nedir?","Tiyatronun Yapı Unsurları","Tiyatro Terimleri","Geleneksel Türk Tiyatrosu","Zarflar"],
+  "7. Ünite: Biyografi": ["Biyografi","Otobiyografi","CV / Öz Geçmiş","Dilekçe","Tutanak","Fiil"],
+  "8. Ünite: Mektup/E-posta": ["Mektup Nedir?","Mektup Türleri","E-Posta Nedir?"],
+  "9. Ünite: Günlük/Blog": ["Günlük Nedir?","Blog Nedir?"],
+};
+
+const EDEBIYAT_10 = {
+  "Sözün Ezgisi": ["Şiir ve Ses","Şiir Türleri","Ölçü ve Kafiye"],
+  "Kelimelerin Ritmi": ["Sözcük Bilgisi","Anlam Bilgisi","Cümle Yapısı"],
+  "Dünden Bugüne": ["Edebiyat Tarihine Genel Bakış","Klasik Türk Edebiyatı","Halk Edebiyatı"],
+  "Nesillerin Mirası": ["Modern Türk Edebiyatı","Tanzimat ve Sonrası","Cumhuriyet Dönemi Edebiyatı"],
+};
+
+const SUBJECT_COLORS = {
+  Matematik:"#3B82F6", Kimya:"#10B981", Fizik:"#F59E0B",
+  Biyoloji:"#14B8A6", Tarih:"#F97316", Coğrafya:"#84CC16",
+  "Din Kültürü":"#6366F1", Felsefe:"#A855F7",
+};
+const SUBJECT_ICONS = {
+  Matematik:"∑", Kimya:"⚗️", Fizik:"⚡", Biyoloji:"🧬",
+  Tarih:"🏺", Coğrafya:"🌍", "Din Kültürü":"☪️", Felsefe:"🤔",
+};
+
+// ══════════════════════════════════════════════════════
+// FIREBASE HELPERS
+// ══════════════════════════════════════════════════════
+function fbLoad(username) {
+  try {
+    const raw = localStorage.getItem("tytbitir_" + username);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e){ return null; }
+}
+function fbSave(username, state) {
+  try {
+    localStorage.setItem("tytbitir_" + username, JSON.stringify(state));
+  } catch(e){ console.error(e); }
+}
+
+// ══════════════════════════════════════════════════════
+// INITIAL STATE
+// ══════════════════════════════════════════════════════
+function buildTopics() {
+  const t = {};
+  for(const [sub, grades] of Object.entries(CURRICULUM)){
+    t[sub]={};
+    for(const [grade, units] of Object.entries(grades)){
+      t[sub][grade]={};
+      for(const [unit, topics] of Object.entries(units)){
+        t[sub][grade][unit]={};
+        for(const konu of topics){
+          t[sub][grade][unit][konu]={studied:false,video:false,questions:false,unclear:false};
+        }
+      }
+    }
+  }
+  return t;
+}
+
+function buildEdebiyat(){
+  const build = (src) => {
+    const r={};
+    for(const [unit,topics] of Object.entries(src)){
+      r[unit]={};
+      for(const t of topics) r[unit][t]={studied:false,video:false,questions:false,unclear:false,note:""};
+    }
+    return r;
+  };
+  return { "9. Sınıf": build(EDEBIYAT_9), "10. Sınıf": build(EDEBIYAT_10) };
+}
+
+function buildInitial(){
+  return {
+    topics: buildTopics(),
+    edebiyat: buildEdebiyat(),
+    schedule: [],
+    notes: [],
+    exams: [],
+    goals: [],
+    pomodoroSettings: { work: 25, shortBreak: 5, longBreak: 15 },
+  };
+}
+
+// ══════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════
+const uid = () => Math.random().toString(36).slice(2,9);
+
+function calcSubjectPct(topicsObj, subject){
+  let total=0,done=0;
+  for(const grades of Object.values(topicsObj[subject]||{}))
+    for(const units of Object.values(grades))
+      for(const k of Object.values(units)){ total++; if(k.video&&k.questions) done++; else if(k.video||k.questions) done+=0.5; }
+  return total===0?0:Math.round((done/total)*100);
+}
+function calcOverall(topicsObj){
+  const subs=Object.keys(topicsObj);
+  if(!subs.length) return 0;
+  return Math.round(subs.reduce((s,sub)=>s+calcSubjectPct(topicsObj,sub),0)/subs.length);
+}
+function getAllUnclear(state){
+  const list=[];
+  for(const [sub,grades] of Object.entries(state.topics||{}))
+    for(const [grade,units] of Object.entries(grades))
+      for(const [unit,konular] of Object.entries(units))
+        for(const [konu,st] of Object.entries(konular))
+          if(st.unclear) list.push({sub,grade,unit,konu,type:"ders"});
+  for(const [grade,units] of Object.entries(state.edebiyat||{}))
+    for(const [unit,konular] of Object.entries(units))
+      for(const [konu,st] of Object.entries(konular))
+        if(st.unclear) list.push({sub:"Edebiyat",grade,unit,konu,type:"edebiyat"});
+  return list;
+}
+function getCountdown(){
+  const now=new Date();
+  const yks=new Date(2028,5,14); // 14 Haziran 2028
+  return Math.max(0,Math.ceil((yks-now)/(1000*60*60*24)));
+}
+function todayQuote(){
+  const d=new Date();
+  const idx=(d.getFullYear()*366+d.getMonth()*31+d.getDate())%QUOTES.length;
+  return QUOTES[idx];
+}
+function formatDate(d){
+  const days=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+  const months=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// ══════════════════════════════════════════════════════
+// REDUCER
+// ══════════════════════════════════════════════════════
+function reducer(state,action){
+  switch(action.type){
+    case "TOGGLE_TOPIC":{
+      const {sub,grade,unit,konu,field}=action;
+      return {...state,topics:{...state.topics,[sub]:{...state.topics[sub],[grade]:{...state.topics[sub][grade],[unit]:{...state.topics[sub][grade][unit],[konu]:{...state.topics[sub][grade][unit][konu],[field]:!state.topics[sub][grade][unit][konu][field]}}}}}};
+    }
+    case "TOGGLE_EDEBIYAT":{
+      const {grade,unit,konu,field}=action;
+      return {...state,edebiyat:{...state.edebiyat,[grade]:{...state.edebiyat[grade],[unit]:{...state.edebiyat[grade][unit],[konu]:{...state.edebiyat[grade][unit][konu],[field]:!state.edebiyat[grade][unit][konu][field]}}}}};
+    }
+    case "ADD_EDEBIYAT_TOPIC":{
+      const {grade,unit,konu}=action;
+      const g=state.edebiyat[grade]||{};
+      const u=g[unit]||{};
+      return {...state,edebiyat:{...state.edebiyat,[grade]:{...g,[unit]:{...u,[konu]:{studied:false,video:false,questions:false,unclear:false,note:""}}}}};
+    }
+    case "ADD_EDEBIYAT_UNIT":{
+      const {grade,unit}=action;
+      const g=state.edebiyat[grade]||{};
+      return {...state,edebiyat:{...state.edebiyat,[grade]:{...g,[unit]:g[unit]||{}}}};
+    }
+    case "REMOVE_UNCLEAR":{
+      const {sub,grade,unit,konu,tp}=action;
+      if(tp==="ders"){
+        return {...state,topics:{...state.topics,[sub]:{...state.topics[sub],[grade]:{...state.topics[sub][grade],[unit]:{...state.topics[sub][grade][unit],[konu]:{...state.topics[sub][grade][unit][konu],unclear:false}}}}}};
+      } else {
+        return {...state,edebiyat:{...state.edebiyat,[grade]:{...state.edebiyat[grade],[unit]:{...state.edebiyat[grade][unit],[konu]:{...state.edebiyat[grade][unit][konu],unclear:false}}}}};
+      }
+    }
+    case "ADD_SCHEDULE": return {...state,schedule:[...state.schedule,action.item]};
+    case "TOGGLE_SCHEDULE": return {...state,schedule:state.schedule.map(s=>s.id===action.id?{...s,done:!s.done}:s)};
+    case "DELETE_SCHEDULE": return {...state,schedule:state.schedule.filter(s=>s.id!==action.id)};
+    case "ADD_NOTE": return {...state,notes:[...state.notes,action.note]};
+    case "UPD_NOTE": return {...state,notes:state.notes.map(n=>n.id===action.id?{...n,[action.field]:action.value,ua:Date.now()}:n)};
+    case "DEL_NOTE": return {...state,notes:state.notes.filter(n=>n.id!==action.id)};
+    case "ADD_TODO": return {...state,notes:state.notes.map(n=>n.id===action.noteId?{...n,todos:[...(n.todos||[]),action.todo]}:n)};
+    case "TOG_TODO": return {...state,notes:state.notes.map(n=>n.id===action.noteId?{...n,todos:n.todos.map(t=>t.id===action.todoId?{...t,done:!t.done}:t)}:n)};
+    case "DEL_TODO": return {...state,notes:state.notes.map(n=>n.id===action.noteId?{...n,todos:n.todos.filter(t=>t.id!==action.todoId)}:n)};
+    case "ADD_EXAM": return {...state,exams:[...state.exams,action.exam]};
+    case "DEL_EXAM": return {...state,exams:state.exams.filter(e=>e.id!==action.id)};
+    case "ADD_GOAL": return {...state,goals:[...state.goals,action.goal]};
+    case "DEL_GOAL": return {...state,goals:state.goals.filter(g=>g.id!==action.id)};
+    case "UPD_GOAL": return {...state,goals:state.goals.map(g=>g.id===action.id?{...g,current:Math.max(0,g.current+action.delta)}:g)};
+    case "SET_POMO": return {...state,pomodoroSettings:{...state.pomodoroSettings,...action.settings}};
+    default: return state;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════════
+const NAV=[
+  {id:"home",label:"Ana Sayfa",icon:"🏠"},
+  {id:"dersler",label:"Dersler",icon:"📚"},
+  {id:"edebiyat",label:"Edebiyat",icon:"📖"},
+  {id:"program",label:"Programım",icon:"📅"},
+  {id:"notlar",label:"Notlarım",icon:"📝"},
+  {id:"deneme",label:"Deneme",icon:"📊"},
+  {id:"istatistik",label:"İstatistikler",icon:"📈"},
+  {id:"hedefler",label:"Hedefler",icon:"🎯"},
+  {id:"anlamadim",label:"Anlamadıklarım",icon:"⚠️"},
+  {id:"pomodoro",label:"Pomodoro",icon:"⏱️"},
+];
+
+// ══════════════════════════════════════════════════════
+// LOGIN PAGE
+// ══════════════════════════════════════════════════════
+function LoginPage({onLogin}){
+  const [uname,setUname]=useState("");
+  const [pass,setPass]=useState("");
+  const [err,setErr]=useState("");
+  const [loading,setLoading]=useState(false);
+  const quote=todayQuote();
+  const [time,setTime]=useState(new Date());
+  useEffect(()=>{const t=setInterval(()=>setTime(new Date()),1000);return()=>clearInterval(t);},[]);
+
+  function doLogin(){
+    setErr(""); const user=USERS[uname];
+    if(!user||user.password!==pass){setErr("Kullanıcı adı veya şifre hatalı!");return;}
+    const saved=fbLoad(uname);
+    const st=saved?mergeState(buildInitial(),saved):buildInitial();
+    onLogin(uname,st);
+  }
+
+  return (
+    <div style={{minHeight:"100vh",background:"linear-gradient(135deg,#0F1629 0%,#1a1040 100%)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:16}}>
+      <div style={{textAlign:"center",marginBottom:24}}>
+        <div style={{fontSize:12,color:"#475569",marginBottom:4}}>{formatDate(time)}</div>
+        <div style={{fontSize:20,fontWeight:700,color:"#94A3B8"}}>{time.toLocaleTimeString("tr-TR")}</div>
+      </div>
+      <div style={{background:"#1E2A45",border:"1px solid #2D3F5E",borderRadius:24,padding:32,width:"100%",maxWidth:380,display:"flex",flexDirection:"column",gap:20}}>
+        <div style={{textAlign:"center"}}>
+          <div style={{width:64,height:64,background:"linear-gradient(135deg,#3B82F6,#8B5CF6)",borderRadius:18,display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,margin:"0 auto 12px",boxShadow:"0 0 30px #3B82F650"}}>📚</div>
+          <div style={{fontSize:22,fontWeight:800,color:"#F8FAFC",letterSpacing:"-0.02em"}}>TYTBİTİR</div>
+          <div style={{fontSize:12,color:"#475569",marginTop:4}}>9. & 10. Sınıf TYT Takip Sistemi</div>
+        </div>
+
+        <div style={{background:"#0F1629",borderRadius:12,padding:14,borderLeft:"3px solid #3B82F6"}}>
+          <div style={{fontSize:11,color:"#3B82F6",marginBottom:4}}>💡 Günün Sözü</div>
+          <div style={{fontSize:12,color:"#94A3B8",fontStyle:"italic",lineHeight:1.5}}>{quote}</div>
+        </div>
+
+        <div style={{display:"flex",gap:10}}>
+          {Object.entries(USERS).map(([k,u])=>(
+            <button key={k} onClick={()=>{setUname(k);setPass(k);setErr("");}}
+              style={{flex:1,background:uname===k?u.color+"22":"#0F1629",border:`1px solid ${uname===k?u.color:"#2D3F5E"}`,borderRadius:12,padding:"12px 8px",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:6,transition:"all 0.2s"}}>
+              <div style={{width:38,height:38,borderRadius:"50%",background:u.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,color:"#fff",fontWeight:700}}>{u.avatar}</div>
+              <span style={{fontSize:11,fontWeight:600,color:uname===k?u.color:"#64748B"}}>{u.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div style={{display:"flex",flexDirection:"column",gap:10}}>
+          <Inp placeholder="Kullanıcı adı" value={uname} onChange={e=>setUname(e.target.value)}/>
+          <Inp placeholder="Şifre" type="password" value={pass} onChange={e=>setPass(e.target.value)} onKeyDown={e=>e.key==="Enter"&&doLogin()}/>
+          {err&&<div style={{fontSize:12,color:"#EF4444",textAlign:"center"}}>{err}</div>}
+          <Btn onClick={doLogin} disabled={loading} style={{background:"linear-gradient(135deg,#3B82F6,#8B5CF6)",padding:"13px",fontSize:15}}>
+            {loading?"⏳ Yükleniyor...":"Giriş Yap →"}
+          </Btn>
+        </div>
+        <div style={{fontSize:11,color:"#334155",textAlign:"center"}}>🔒 Veriler Firebase'de güvenle saklanır</div>
+      </div>
+    </div>
+  );
+}
+
+// State merge (eski kayıtlara yeni alanlar ekle)
+function mergeState(init,saved){
+  return {
+    ...init, ...saved,
+    topics: mergeTopics(init.topics, saved.topics||{}),
+    edebiyat: saved.edebiyat||init.edebiyat,
+    pomodoroSettings: saved.pomodoroSettings||init.pomodoroSettings,
+    schedule: saved.schedule||[],
+    notes: saved.notes||[],
+    exams: saved.exams||[],
+    goals: saved.goals||[],
+  };
+}
+function mergeTopics(init,saved){
+  const r={};
+  for(const [sub,grades] of Object.entries(init)){
+    r[sub]={};
+    for(const [grade,units] of Object.entries(grades)){
+      r[sub][grade]={};
+      for(const [unit,konular] of Object.entries(units)){
+        r[sub][grade][unit]={};
+        for(const [konu,def] of Object.entries(konular)){
+          r[sub][grade][unit][konu]=(saved[sub]&&saved[sub][grade]&&saved[sub][grade][unit]&&saved[sub][grade][unit][konu])||def;
+        }
+      }
+    }
+  }
+  return r;
+}
+
+// ══════════════════════════════════════════════════════
+// CLOCK COMPONENT
+// ══════════════════════════════════════════════════════
+function Clock(){
+  const [t,setT]=useState(new Date());
+  useEffect(()=>{const i=setInterval(()=>setT(new Date()),1000);return()=>clearInterval(i);},[]);
+  return (
+    <div style={{display:"flex",alignItems:"center",gap:16,fontSize:12,color:"#64748B"}}>
+      <span>{formatDate(t)}</span>
+      <span style={{color:"#94A3B8",fontWeight:600,fontVariantNumeric:"tabular-nums"}}>{t.toLocaleTimeString("tr-TR")}</span>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// MAIN APP
+// ══════════════════════════════════════════════════════
+function App(){
+  const firebaseReady=true;
+  const [user,setUser]=useState(null);
+  const [state,setState]=useState(null);
+  const [page,setPage]=useState("home");
+  const [navOpen,setNavOpen]=useState(false);
+  const saveRef=useRef(null);
+
+
+
+  const dispatch=useCallback((action)=>{
+    setState(prev=>{
+      const next=reducer(prev,action);
+      if(saveRef.current) clearTimeout(saveRef.current);
+      saveRef.current=setTimeout(()=>fbSave(user,next),500);
+      return next;
+    });
+  },[user]);
+
+  function handleLogin(uname,st){ setUser(uname); setState(st); }
+  function handleLogout(){ setUser(null); setState(null); setPage("home"); }
+
+
+  if(!user||!state) return <LoginPage onLogin={handleLogin}/>;
+
+  const ui=USERS[user];
+  const overall=calcOverall(state.topics);
+  const countdown=getCountdown();
+
+  return (
+    <div style={{display:"flex",minHeight:"100vh",background:"#0F1629",position:"relative"}}>
+      {/* Mobile overlay */}
+      {navOpen&&<div onClick={()=>setNavOpen(false)} style={{position:"fixed",inset:0,background:"#00000080",zIndex:40}}/>}
+
+      {/* Sidebar */}
+      <div style={{
+        width:220,flexShrink:0,background:"#0B1120",borderRight:"1px solid #1E2A45",
+        display:"flex",flexDirection:"column",zIndex:50,
+        position:window.innerWidth<768?"fixed":"sticky",
+        top:0,height:"100vh",
+        transform:window.innerWidth<768?(navOpen?"translateX(0)":"translateX(-100%)"):"translateX(0)",
+        transition:"transform 0.25s ease",
+      }}>
+        <div style={{padding:"18px 16px",borderBottom:"1px solid #1E2A45",display:"flex",alignItems:"center",gap:12}}>
+          <div style={{width:36,height:36,borderRadius:10,background:ui.color,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,color:"#fff",fontSize:16,flexShrink:0}}>{ui.avatar}</div>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:13,fontWeight:700,color:"#F8FAFC",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{ui.label}</div>
+            <div style={{fontSize:10,color:ui.color}}>{overall}% tamamlandı</div>
+          </div>
+        </div>
+        <nav style={{flex:1,padding:"10px 8px",display:"flex",flexDirection:"column",gap:2,overflowY:"auto"}}>
+          {NAV.map(n=>{
+            const a=page===n.id;
+            return(
+              <button key={n.id} onClick={()=>{setPage(n.id);setNavOpen(false);}}
+                style={{display:"flex",alignItems:"center",gap:10,padding:"9px 10px",borderRadius:10,cursor:"pointer",border:"none",
+                  background:a?"#1E3A5F":"transparent",color:a?ui.color:"#64748B",fontWeight:a?600:400,fontSize:13,textAlign:"left",transition:"all 0.15s"}}>
+                <span style={{fontSize:16,flexShrink:0}}>{n.icon}</span>
+                <span style={{whiteSpace:"nowrap"}}>{n.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+        <button onClick={handleLogout} style={{background:"none",border:"none",cursor:"pointer",padding:"12px 16px",color:"#EF4444",fontSize:13,borderTop:"1px solid #1E2A45",textAlign:"left"}}>
+          🚪 Çıkış Yap
+        </button>
+      </div>
+
+      {/* Main */}
+      <div style={{flex:1,display:"flex",flexDirection:"column",minWidth:0,overflow:"hidden"}}>
+        {/* Header */}
+        <div style={{background:"#0B1120",borderBottom:"1px solid #1E2A45",padding:"12px 16px",display:"flex",alignItems:"center",gap:12,flexShrink:0,flexWrap:"wrap",gap:8}}>
+          <button onClick={()=>setNavOpen(p=>!p)}
+            style={{display:window.innerWidth<768?"flex":"none",alignItems:"center",justifyContent:"center",background:"#1E2A45",border:"1px solid #2D3F5E",borderRadius:8,width:36,height:36,cursor:"pointer",color:"#94A3B8",fontSize:18,flexShrink:0}}>
+            ☰
+          </button>
+          <div style={{fontSize:16,fontWeight:700,color:"#F8FAFC",whiteSpace:"nowrap"}}>
+            {NAV.find(n=>n.id===page)?.icon} {NAV.find(n=>n.id===page)?.label}
+          </div>
+          <div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+            <Clock/>
+            <div style={{fontSize:12,color:"#475569",whiteSpace:"nowrap"}}>
+              YKS'ye <span style={{color:"#EF4444",fontWeight:700}}>{countdown}</span> gün
+            </div>
+            <div style={{display:"flex",alignItems:"center",gap:6,whiteSpace:"nowrap"}}>
+              <div style={{width:80,background:"#1E2A45",borderRadius:99,height:6,overflow:"hidden"}}>
+                <div style={{background:ui.color,height:"100%",width:overall+"%",borderRadius:99,transition:"width 0.5s"}}/>
+              </div>
+              <span style={{fontSize:12,fontWeight:700,color:ui.color}}>{overall}%</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Page content */}
+        <div style={{flex:1,overflowY:"auto",padding:16}}>
+          {page==="home"&&<HomePage state={state} dispatch={dispatch} user={ui}/>}
+          {page==="dersler"&&<DerslerPage state={state} dispatch={dispatch}/>}
+          {page==="edebiyat"&&<EdebiyatPage state={state} dispatch={dispatch}/>}
+          {page==="program"&&<ProgramPage state={state} dispatch={dispatch}/>}
+          {page==="notlar"&&<NotlarPage state={state} dispatch={dispatch}/>}
+          {page==="deneme"&&<DenemePage state={state} dispatch={dispatch}/>}
+          {page==="istatistik"&&<IstatistikPage state={state}/>}
+          {page==="hedefler"&&<HedeflerPage state={state} dispatch={dispatch}/>}
+          {page==="anlamadim"&&<AnlamadimPage state={state} dispatch={dispatch}/>}
+          {page==="pomodoro"&&<PomodoroPage state={state} dispatch={dispatch}/>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// HOME PAGE
+// ══════════════════════════════════════════════════════
+function HomePage({state,dispatch,user}){
+  const overall=calcOverall(state.topics);
+  const unclear=getAllUnclear(state);
+  const today=new Date().toISOString().slice(0,10);
+  const todaySched=state.schedule.filter(s=>s.date===today);
+  const quote=todayQuote();
+
+  return(
+    <div style={{display:"flex",flexDirection:"column",gap:16}}>
+      {/* Quote */}
+      <div style={{background:"linear-gradient(135deg,#1E3A5F,#1a1040)",border:"1px solid #3B82F630",borderRadius:16,padding:18,borderLeft:`4px solid ${user.color}`}}>
+        <div style={{fontSize:11,color:user.color,marginBottom:6,fontWeight:600}}>💡 GÜNÜN SÖZÜ</div>
+        <div style={{fontSize:13,color:"#CBD5E1",fontStyle:"italic",lineHeight:1.6}}>{quote}</div>
+      </div>
+
+      {/* Stats */}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))",gap:12}}>
+        <Card style={{textAlign:"center"}}>
+          <div style={{marginBottom:8}}><RadialProg value={overall} color={user.color} size={70}/></div>
+          <div style={{fontSize:11,color:"#64748B"}}>TYT Genel</div>
+        </Card>
+        <Card style={{textAlign:"center"}}>
+          <div style={{fontSize:34,fontWeight:800,color:"#EF4444",marginBottom:4}}>{getCountdown()}</div>
+          <div style={{fontSize:11,color:"#64748B"}}>YKS'ye Gün</div>
+          <div style={{fontSize:10,color:"#334155"}}>14 Haziran 2028</div>
+        </Card>
+        <Card style={{textAlign:"center"}}>
+          <div style={{fontSize:34,fontWeight:800,color:"#F59E0B",marginBottom:4}}>{unclear.length}</div>
+          <div style={{fontSize:11,color:"#64748B"}}>Anlamadığım</div>
+        </Card>
+        <Card style={{textAlign:"center"}}>
+          <div style={{fontSize:34,fontWeight:800,color:"#10B981",marginBottom:4}}>{todaySched.filter(s=>s.done).length}/{todaySched.length}</div>
+          <div style={{fontSize:11,color:"#64748B"}}>Bugün</div>
+        </Card>
+      </div>
+
+      {/* Ders ilerlemeleri */}
+      <Card>
+        <STitle>Ders İlerlemeleri</STitle>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(140px,1fr))",gap:10}}>
+          {Object.keys(state.topics).map(sub=>{
+            const pct=calcSubjectPct(state.topics,sub);
+            const c=SUBJECT_COLORS[sub]||"#64748B";
+            return(
+              <div key={sub} style={{background:"#0F1629",borderRadius:12,padding:"12px 14px"}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+                  <span style={{fontSize:16}}>{SUBJECT_ICONS[sub]||"📚"}</span>
+                  <span style={{fontSize:12,fontWeight:700,color:c}}>{pct}%</span>
+                </div>
+                <div style={{fontSize:11,color:"#94A3B8",marginBottom:6,fontWeight:500}}>{sub}</div>
+                <PBar value={pct} color={c}/>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
+      {/* Bugünkü program */}
+      {todaySched.length>0&&(
+        <Card>
+          <STitle>📅 Bugünkü Program</STitle>
+          {todaySched.map(s=>(
+            <div key={s.id} style={{display:"flex",alignItems:"center",gap:10,background:"#0F1629",borderRadius:10,padding:"10px 12px",marginBottom:6}}>
+              <input type="checkbox" checked={s.done} onChange={()=>dispatch({type:"TOGGLE_SCHEDULE",id:s.id})} style={{accentColor:"#10B981",cursor:"pointer",width:16,height:16}}/>
+              <div style={{flex:1}}>
+                <div style={{fontSize:13,color:s.done?"#475569":"#CBD5E1",textDecoration:s.done?"line-through":"none"}}>{s.title}</div>
+                <div style={{fontSize:10,color:"#475569"}}>{s.subject} {s.startTime&&`· ${s.startTime}`}</div>
+              </div>
+              <Badge color={SUBJECT_COLORS[s.subject]||"#64748B"}>{s.subject}</Badge>
+            </div>
+          ))}
+        </Card>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// DERSLER PAGE
+// ══════════════════════════════════════════════════════
+function DerslerPage({state,dispatch}){
+  const [selSub,setSelSub]=useState(null);
+  const [selGrade,setSelGrade]=useState("9. Sınıf");
+  const [search,setSearch]=useState("");
+  const [collapsed,setCollapsed]=useState({});
+
+  const subjects=Object.keys(state.topics);
+  const currentGrades=selSub?state.topics[selSub]:null;
+
+  function tog(sub,grade,unit,konu,field){dispatch({type:"TOGGLE_TOPIC",sub,grade,unit,konu,field});}
+  function togCollapse(key){setCollapsed(p=>({...p,[key]:!p[key]}));}
+
+  return(
+    <div style={{display:"flex",gap:16,height:"100%",flexWrap:window.innerWidth<640?"wrap":"nowrap"}}>
+      {/* Sol ders listesi */}
+      <div style={{width:window.innerWidth<640?"100%":180,flexShrink:0,display:"flex",flexDirection:"column",gap:6}}>
+        {subjects.map(sub=>{
+          const pct=calcSubjectPct(state.topics,sub);
+          const c=SUBJECT_COLORS[sub]||"#64748B";
+          const active=selSub===sub;
+          return(
+            <button key={sub} onClick={()=>{setSelSub(sub);setSelGrade("9. Sınıf");}}
+              style={{background:active?c+"22":"#1E2A45",border:`1px solid ${active?c:"#2D3F5E"}`,borderRadius:10,padding:"10px 12px",cursor:"pointer",display:"flex",alignItems:"center",gap:8,textAlign:"left",transition:"all 0.2s"}}>
+              <span style={{fontSize:16}}>{SUBJECT_ICONS[sub]||"📚"}</span>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:11,fontWeight:600,color:active?c:"#CBD5E1",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sub}</div>
+                <div style={{fontSize:10,color:"#64748B"}}>{pct}%</div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Sağ içerik */}
+      <div style={{flex:1,minWidth:0}}>
+        {!selSub?(
+          <Card style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:200}}>
+            <div style={{textAlign:"center",color:"#475569"}}>
+              <div style={{fontSize:40,marginBottom:10}}>📚</div>
+              <div style={{fontSize:13}}>Sol taraftan bir ders seç</div>
+            </div>
+          </Card>
+        ):(
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            {/* Grade tabs */}
+            <div style={{display:"flex",gap:8}}>
+              {Object.keys(currentGrades).map(g=>(
+                <button key={g} onClick={()=>setSelGrade(g)}
+                  style={{background:selGrade===g?"#1E3A5F":"#1E2A45",border:`1px solid ${selGrade===g?"#3B82F6":"#2D3F5E"}`,borderRadius:8,padding:"7px 14px",cursor:"pointer",fontSize:12,color:selGrade===g?"#3B82F6":"#64748B",fontWeight:selGrade===g?700:400}}>
+                  {g}
+                </button>
+              ))}
+            </div>
+
+            <Inp placeholder="Konu ara..." value={search} onChange={e=>setSearch(e.target.value)}/>
+
+            {Object.entries(currentGrades[selGrade]||{}).map(([unit,konular])=>{
+              const filtered=Object.entries(konular).filter(([k])=>!search||k.toLowerCase().includes(search.toLowerCase()));
+              if(!filtered.length) return null;
+              const total=Object.keys(konular).length;
+              const done=Object.values(konular).filter(k=>k.video&&k.questions).length;
+              const key=`${selSub}-${selGrade}-${unit}`;
+              const open=!collapsed[key];
+              return(
+                <Card key={unit} style={{padding:0,overflow:"hidden"}}>
+                  <button onClick={()=>togCollapse(key)}
+                    style={{width:"100%",background:"none",border:"none",cursor:"pointer",display:"flex",alignItems:"center",gap:10,padding:"12px 16px"}}>
+                    <span style={{color:"#64748B",fontSize:12}}>{open?"▼":"▶"}</span>
+                    <span style={{flex:1,fontWeight:700,color:"#F8FAFC",fontSize:13,textAlign:"left"}}>{unit}</span>
+                    <span style={{fontSize:11,color:"#64748B",marginRight:8}}>{done}/{total}</span>
+                    <div style={{width:70}}><PBar value={Math.round(done/total*100)} color={SUBJECT_COLORS[selSub]||"#3B82F6"}/></div>
+                  </button>
+                  {open&&(
+                    <div style={{borderTop:"1px solid #1E3A5F"}}>
+                      {filtered.map(([konu,st])=>(
+                        <div key={konu} style={{display:"flex",alignItems:"center",gap:8,padding:"9px 16px",borderBottom:"1px solid #0F1629",background:st.unclear?"#450A0A15":"transparent",flexWrap:"wrap",gap:6}}>
+                          <div style={{flex:1,fontSize:12,color:st.unclear?"#FCA5A5":"#CBD5E1",minWidth:120}}>{konu}</div>
+                          <div style={{display:"flex",gap:5,flexShrink:0}}>
+                            <ChkBtn active={st.studied} label="Çalıştım" color="#6366F1" onClick={()=>tog(selSub,selGrade,unit,konu,"studied")}/>
+                            <ChkBtn active={st.video} label="▶ Video" color="#3B82F6" onClick={()=>tog(selSub,selGrade,unit,konu,"video")}/>
+                            <ChkBtn active={st.questions} label="📝 Soru" color="#10B981" onClick={()=>tog(selSub,selGrade,unit,konu,"questions")}/>
+                            <ChkBtn active={st.unclear} label="⚠" color="#EF4444" onClick={()=>tog(selSub,selGrade,unit,konu,"unclear")}/>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// EDEBİYAT PAGE
+// ══════════════════════════════════════════════════════
+function EdebiyatPage({state,dispatch}){
+  const [selGrade,setSelGrade]=useState("9. Sınıf");
+  const [adding,setAdding]=useState(false);
+  const [addType,setAddType]=useState("konu"); // "konu" | "unite"
+  const [form,setForm]=useState({unite:"",konu:""});
+  const [collapsed,setCollapsed]=useState({});
+  const NOTES_TEXT=["Anlamadım","Zayıf","Orta","İyi","Çok İyi"];
+
+  function tog(grade,unit,konu,field){dispatch({type:"TOGGLE_EDEBIYAT",grade,unit,konu,field});}
+  function togCol(k){setCollapsed(p=>({...p,[k]:!p[k]}));}
+
+  function add(){
+    if(addType==="unite"&&form.unite.trim()){
+      dispatch({type:"ADD_EDEBIYAT_UNIT",grade:selGrade,unit:form.unite.trim()});
+    } else if(form.unite.trim()&&form.konu.trim()){
+      dispatch({type:"ADD_EDEBIYAT_TOPIC",grade:selGrade,unit:form.unite.trim(),konu:form.konu.trim()});
+    }
+    setAdding(false); setForm({unite:"",konu:""});
+  }
+
+  const gradeData=state.edebiyat[selGrade]||{};
+
+  return(
+    <div style={{display:"flex",flexDirection:"column",gap:16}}>
+      <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
+        <div style={{display:"flex",gap:6}}>
+          {["9. Sınıf","10. Sınıf"].map(g=>(
+            <button key={g} onClick={()=>setSelGrade(g)}
+              style={{background:selGrade===g?"#EC489922":"#1E2A45",border:`1px solid ${selGrade===g?"#EC4899":"#2D3F5E"}`,borderRadius:8,padding:"7px 14px",cursor:"pointer",fontSize:12,color:selGrade===g?"#EC4899":"#64748B",fontWeight:selGrade===g?700:400}}>
+              {g}
+            </button>
+          ))}
+        </div>
+        <Btn onClick={()=>setAdding(true)} style={{marginLeft:"auto",background:"#EC4899"}}>+ Ekle</Btn>
+      </div>
+
+      {Object.entries(gradeData).map(([unit,konular])=>{
+        const total=Object.keys(konular).length;
+        const done=Object.values(konular).filter(k=>k.video&&k.questions).length;
+        const key=`edb-${selGrade}-${unit}`;
+        const open=!collapsed[key];
+        return(
+          <Card key={unit} style={{padding:0,overflow:"hidden"}}>
+            <button onClick={()=>togCol(key)}
+              style={{width:"100%",background:"none",border:"none",cursor:"pointer",display:"flex",alignItems:"center",gap:10,padding:"12px 16px"}}>
+              <span style={{fontSize:12,color:"#64748B"}}>{open?"▼":"▶"}</span>
+              <span style={{flex:1,fontWeight:700,color:"#F8FAFC",fontSize:13,textAlign:"left"}}>📖 {unit}</span>
+              <span style={{fontSize:11,color:"#64748B"}}>{done}/{total}</span>
+            </button>
+            {open&&(
+              <div style={{borderTop:"1px solid #1E3A5F"}}>
+                {Object.entries(konular).map(([konu,st])=>(
+                  <div key={konu} style={{padding:"10px 16px",borderBottom:"1px solid #0F1629",background:st.unclear?"#450A0A15":"transparent"}}>
+                    <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+                      <div style={{flex:1,fontSize:12,color:st.unclear?"#FCA5A5":"#CBD5E1",fontWeight:500,minWidth:120}}>{konu}</div>
+                      <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
+                        <ChkBtn active={st.studied} label="Çalıştım" color="#EC4899" onClick={()=>tog(selGrade,unit,konu,"studied")}/>
+                        <ChkBtn active={st.video} label="▶ Video" color="#3B82F6" onClick={()=>tog(selGrade,unit,konu,"video")}/>
+                        <ChkBtn active={st.questions} label="📝 Soru" color="#10B981" onClick={()=>tog(selGrade,unit,konu,"questions")}/>
+                        <ChkBtn active={st.unclear} label="⚠ Anlamadım" color="#EF4444" onClick={()=>tog(selGrade,unit,konu,"unclear")}/>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        );
+      })}
+
+      {adding&&(
+        <Modal onClose={()=>setAdding(false)} title="Edebiyat – Ekle">
+          <div style={{display:"flex",gap:8,marginBottom:14}}>
+            <button onClick={()=>setAddType("unite")} style={{flex:1,background:addType==="unite"?"#EC489922":"#0F1629",border:`1px solid ${addType==="unite"?"#EC4899":"#2D3F5E"}`,borderRadius:8,padding:"8px",cursor:"pointer",color:addType==="unite"?"#EC4899":"#64748B",fontSize:12}}>Yeni Ünite</button>
+            <button onClick={()=>setAddType("konu")} style={{flex:1,background:addType==="konu"?"#EC489922":"#0F1629",border:`1px solid ${addType==="konu"?"#EC4899":"#2D3F5E"}`,borderRadius:8,padding:"8px",cursor:"pointer",color:addType==="konu"?"#EC4899":"#64748B",fontSize:12}}>Yeni Konu</button>
+          </div>
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            <Inp placeholder="Ünite adı" value={form.unite} onChange={e=>setForm(p=>({...p,unite:e.target.value}))}/>
+            {addType==="konu"&&<Inp placeholder="Konu adı" value={form.konu} onChange={e=>setForm(p=>({...p,konu:e.target.value}))}/>}
+            <Btn onClick={add} style={{background:"#EC4899"}}>Ekle</Btn>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// PROGRAM PAGE
+// ══════════════════════════════════════════════════════
+function ProgramPage({state,dispatch}){
+  const [adding,setAdding]=useState(false);
+  const [form,setForm]=useState({date:new Date().toISOString().slice(0,10),title:"",subject:"Matematik",startTime:"",endTime:""});
+  const today=new Date().toISOString().slice(0,10);
+
+  function addItem(){
+    if(!form.title.trim()) return;
+    dispatch({type:"ADD_SCHEDULE",item:{id:uid(),...form,done:false}});
+    setAdding(false); setForm(p=>({...p,title:"",startTime:"",endTime:""}));
+  }
+
+  // Tarihe göre grupla
+  const grouped={};
+  for(const s of state.schedule){
+    if(!grouped[s.date]) grouped[s.date]=[];
+    grouped[s.date].push(s);
+  }
+  const sortedDates=Object.keys(grouped).sort();
+
+  return(
+    <div style={{display:"flex",flexDirection:"column",gap:16}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8}}>
+        <h2 style={{fontSize:18,fontWeight:700,color:"#F8FAFC"}}>📅 Programım</h2>
+        <Btn onClick={()=>setAdding(true)}>+ Görev Ekle</Btn>
+      </div>
+
+      {/* Bugün */}
+      <Card style={{borderColor:grouped[today]?"#3B82F6":undefined,borderWidth:grouped[today]?2:1}}>
+        <STitle>📌 Bugün — {today}</STitle>
+        {(grouped[today]||[]).length===0?(
+          <div style={{fontSize:13,color:"#475569",padding:"8px 0"}}>Bugün için görev yok.</div>
+        ):(
+          (grouped[today]||[]).map(s=>(
+            <div key={s.id} style={{display:"flex",alignItems:"center",gap:10,background:"#0F1629",borderRadius:10,padding:"10px 12px",marginBottom:6}}>
+              <input type="checkbox" checked={s.done} onChange={()=>dispatch({type:"TOGGLE_SCHEDULE",id:s.id})} style={{accentColor:"#10B981",cursor:"pointer",width:18,height:18}}/>
+              <div style={{flex:1}}>
+                <div style={{fontSize:13,color:s.done?"#475569":"#F8FAFC",textDecoration:s.done?"line-through":"none",fontWeight:s.done?400:500}}>{s.title}</div>
+                <div style={{fontSize:11,color:"#475569"}}>
+                  {s.subject}{s.startTime?` · ${s.startTime}${s.endTime?` – ${s.endTime}`:""}`:""} 
+                </div>
+              </div>
+              <Badge color={SUBJECT_COLORS[s.subject]||"#64748B"}>{s.subject}</Badge>
+              <button onClick={()=>dispatch({type:"DELETE_SCHEDULE",id:s.id})} style={{background:"none",border:"none",color:"#475569",cursor:"pointer",fontSize:14}}>🗑</button>
+            </div>
+          ))
+        )}
+      </Card>
+
+      {/* Diğer günler */}
+      {sortedDates.filter(d=>d!==today).map(date=>(
+        <Card key={date}>
+          <STitle>{date} {date<today?"(geçmiş)":""}</STitle>
+          {grouped[date].map(s=>(
+            <div key={s.id} style={{display:"flex",alignItems:"center",gap:10,background:"#0F1629",borderRadius:10,padding:"9px 12px",marginBottom:6,opacity:date<today?0.7:1}}>
+              <input type="checkbox" checked={s.done} onChange={()=>dispatch({type:"TOGGLE_SCHEDULE",id:s.id})} style={{accentColor:"#10B981",cursor:"pointer"}}/>
+              <div style={{flex:1}}>
+                <div style={{fontSize:13,color:s.done?"#475569":"#CBD5E1",textDecoration:s.done?"line-through":"none"}}>{s.title}</div>
+                <div style={{fontSize:11,color:"#475569"}}>{s.subject}{s.startTime?` · ${s.startTime}`:""}</div>
+              </div>
+              <Badge color={SUBJECT_COLORS[s.subject]||"#64748B"}>{s.subject}</Badge>
+              <button onClick={()=>dispatch({type:"DELETE_SCHEDULE",id:s.id})} style={{background:"none",border:"none",color:"#475569",cursor:"pointer"}}>🗑</button>
+            </div>
+          ))}
+        </Card>
+      ))}
+
+      {sortedDates.length===0&&<Card style={{textAlign:"center",color:"#475569",padding:40}}>Henüz görev eklenmedi.</Card>}
+
+      {adding&&(
+        <Modal onClose={()=>setAdding(false)} title="Yeni Görev">
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <Inp type="date" value={form.date} onChange={e=>setForm(p=>({...p,date:e.target.value}))}/>
+            <Inp placeholder="Görev / Konu adı" value={form.title} onChange={e=>setForm(p=>({...p,title:e.target.value}))}/>
+            <select value={form.subject} onChange={e=>setForm(p=>({...p,subject:e.target.value}))}
+              style={{background:"#0F1629",border:"1px solid #2D3F5E",borderRadius:10,padding:"10px 12px",color:"#F8FAFC",fontSize:13}}>
+              {[...Object.keys(CURRICULUM),"Edebiyat","Diğer"].map(s=><option key={s}>{s}</option>)}
+            </select>
+            <div style={{display:"flex",gap:8}}>
+              <Inp type="time" value={form.startTime} onChange={e=>setForm(p=>({...p,startTime:e.target.value}))} placeholder="Başlangıç"/>
+              <Inp type="time" value={form.endTime} onChange={e=>setForm(p=>({...p,endTime:e.target.value}))} placeholder="Bitiş"/>
+            </div>
+            <Btn onClick={addItem}>Ekle</Btn>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// NOTLAR PAGE
+// ══════════════════════════════════════════════════════
+function NotlarPage({state,dispatch}){
+  const [sel,setSel]=useState(null);
+  const [editTitle,setEditTitle]=useState(false);
+  const [newTodo,setNewTodo]=useState("");
+  const note=state.notes.find(n=>n.id===sel);
+
+  function addNote(){
+    const id=uid();
+    dispatch({type:"ADD_NOTE",note:{id,title:"Yeni Not",content:"",todos:[],ua:Date.now()}});
+    setSel(id);
+  }
+
+  return(
+    <div style={{display:"flex",gap:16,flexWrap:window.innerWidth<640?"wrap":"nowrap"}}>
+      <div style={{width:window.innerWidth<640?"100%":190,flexShrink:0}}>
+        <Btn onClick={addNote} style={{width:"100%",marginBottom:10}}>+ Yeni Not</Btn>
+        {state.notes.map(n=>(
+          <button key={n.id} onClick={()=>setSel(n.id)} style={{width:"100%",background:sel===n.id?"#1E3A5F":"#1E2A45",border:`1px solid ${sel===n.id?"#3B82F6":"#2D3F5E"}`,borderRadius:10,padding:"10px 12px",cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+            <span style={{fontSize:12,color:"#CBD5E1",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",flex:1,textAlign:"left"}}>📄 {n.title}</span>
+            <button onClick={e=>{e.stopPropagation();dispatch({type:"DEL_NOTE",id:n.id});if(sel===n.id)setSel(null);}} style={{background:"none",border:"none",color:"#475569",cursor:"pointer",fontSize:12,flexShrink:0}}>✕</button>
+          </button>
+        ))}
+      </div>
+      <div style={{flex:1,minWidth:0}}>
+        {!note?(
+          <Card style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:200}}>
+            <div style={{textAlign:"center",color:"#475569"}}>
+              <div style={{fontSize:36,marginBottom:8}}>📝</div>
+              <div style={{fontSize:13}}>Sol taraftan not seç</div>
+            </div>
+          </Card>
+        ):(
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <Card>
+              <div style={{marginBottom:12}}>
+                {editTitle?(
+                  <Inp value={note.title} onChange={e=>dispatch({type:"UPD_NOTE",id:sel,field:"title",value:e.target.value})} onBlur={()=>setEditTitle(false)} autoFocus style={{fontSize:16,fontWeight:700}}/>
+                ):(
+                  <h2 onClick={()=>setEditTitle(true)} style={{fontSize:16,fontWeight:700,color:"#F8FAFC",cursor:"pointer"}}>
+                    {note.title} <span style={{fontSize:11,color:"#475569"}}>✏️</span>
+                  </h2>
+                )}
+              </div>
+              <textarea value={note.content} onChange={e=>dispatch({type:"UPD_NOTE",id:sel,field:"content",value:e.target.value})}
+                placeholder="Notlarını buraya yaz..." rows={8}
+                style={{width:"100%",background:"#0F1629",border:"1px solid #2D3F5E",borderRadius:10,padding:12,color:"#CBD5E1",fontSize:13,resize:"vertical",outline:"none",fontFamily:"inherit",lineHeight:1.6}}/>
+            </Card>
+            <Card>
+              <STitle>Yapılacaklar</STitle>
+              <div style={{display:"flex",gap:8,marginBottom:10}}>
+                <Inp placeholder="Yeni görev..." value={newTodo} onChange={e=>setNewTodo(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&newTodo.trim()){dispatch({type:"ADD_TODO",noteId:sel,todo:{id:uid(),text:newTodo,done:false}});setNewTodo("");}}} style={{flex:1}}/>
+                <Btn onClick={()=>{if(newTodo.trim()){dispatch({type:"ADD_TODO",noteId:sel,todo:{id:uid(),text:newTodo,done:false}});setNewTodo("");}}}>+</Btn>
+              </div>
+              {(note.todos||[]).map(todo=>(
+                <div key={todo.id} style={{display:"flex",alignItems:"center",gap:8,background:"#0F1629",borderRadius:8,padding:"8px 10px",marginBottom:6}}>
+                  <input type="checkbox" checked={todo.done} onChange={()=>dispatch({type:"TOG_TODO",noteId:sel,todoId:todo.id})} style={{accentColor:"#10B981",cursor:"pointer"}}/>
+                  <span style={{flex:1,fontSize:12,color:todo.done?"#475569":"#CBD5E1",textDecoration:todo.done?"line-through":"none"}}>{todo.text}</span>
+                  <button onClick={()=>dispatch({type:"DEL_TODO",noteId:sel,todoId:todo.id})} style={{background:"none",border:"none",color:"#475569",cursor:"pointer"}}>✕</button>
+                </div>
+              ))}
+            </Card>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// DENEME PAGE
+// ══════════════════════════════════════════════════════
+function DenemePage({state,dispatch}){
+  const [adding,setAdding]=useState(false);
+  const [form,setForm]=useState({date:new Date().toISOString().slice(0,10),tr:"",mat:"",fen:"",sos:""});
+  const subs=[{k:"tr",l:"Türkçe"},{k:"mat",l:"Matematik"},{k:"fen",l:"Fen"},{k:"sos",l:"Sosyal"}];
+
+  function calcTotal(f){return subs.map(s=>parseFloat(f[s.k])||0).reduce((a,b)=>a+b,0).toFixed(2);}
+  function addExam(){
+    dispatch({type:"ADD_EXAM",exam:{id:uid(),...form,total:parseFloat(calcTotal(form))}});
+    setAdding(false); setForm({date:new Date().toISOString().slice(0,10),tr:"",mat:"",fen:"",sos:""});
+  }
+
+  const exams=[...state.exams].sort((a,b)=>a.date.localeCompare(b.date));
+  const avg=(k)=>exams.length?(exams.reduce((s,e)=>s+(parseFloat(e[k])||0),0)/exams.length).toFixed(1):"–";
+
+  return(
+    <div style={{display:"flex",flexDirection:"column",gap:16}}>
+      <div style={{display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
+        <h2 style={{fontSize:18,fontWeight:700,color:"#F8FAFC"}}>📊 Deneme Takibi</h2>
+        <Btn onClick={()=>setAdding(true)}>+ Deneme Ekle</Btn>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(110px,1fr))",gap:10}}>
+        {subs.map(s=>(
+          <Card key={s.k} style={{textAlign:"center"}}>
+            <div style={{fontSize:10,color:"#64748B",marginBottom:4}}>{s.l}</div>
+            <div style={{fontSize:22,fontWeight:800,color:"#3B82F6"}}>{avg(s.k)}</div>
+          </Card>
+        ))}
+        <Card style={{textAlign:"center"}}>
+          <div style={{fontSize:10,color:"#64748B",marginBottom:4}}>Toplam</div>
+          <div style={{fontSize:22,fontWeight:800,color:"#10B981"}}>{exams.length?(exams.reduce((s,e)=>s+(parseFloat(e.total)||0),0)/exams.length).toFixed(1):"–"}</div>
+        </Card>
+      </div>
+      <Card style={{overflowX:"auto"}}>
+        <table style={{width:"100%",borderCollapse:"collapse",fontSize:12,minWidth:400}}>
+          <thead>
+            <tr style={{color:"#64748B",borderBottom:"1px solid #2D3F5E"}}>
+              <th style={{padding:"8px 10px",textAlign:"left"}}>Tarih</th>
+              {subs.map(s=><th key={s.k} style={{padding:"8px 10px",textAlign:"center"}}>{s.l}</th>)}
+              <th style={{padding:"8px 10px",textAlign:"center"}}>Toplam</th>
+              <th/>
+            </tr>
+          </thead>
+          <tbody>
+            {exams.map(e=>(
+              <tr key={e.id} style={{borderBottom:"1px solid #1E2A45"}}>
+                <td style={{padding:"8px 10px",color:"#94A3B8"}}>{e.date}</td>
+                {subs.map(s=><td key={s.k} style={{padding:"8px 10px",textAlign:"center",color:"#CBD5E1"}}>{e[s.k]||"–"}</td>)}
+                <td style={{padding:"8px 10px",textAlign:"center",fontWeight:700,color:"#3B82F6"}}>{e.total}</td>
+                <td style={{padding:"8px 10px"}}><button onClick={()=>dispatch({type:"DEL_EXAM",id:e.id})} style={{background:"none",border:"none",color:"#475569",cursor:"pointer"}}>🗑</button></td>
+              </tr>
+            ))}
+            {!exams.length&&<tr><td colSpan={7} style={{padding:32,textAlign:"center",color:"#475569"}}>Henüz deneme eklenmedi.</td></tr>}
+          </tbody>
+        </table>
+      </Card>
+      {adding&&(
+        <Modal onClose={()=>setAdding(false)} title="Deneme Sonucu Ekle">
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            <Inp type="date" value={form.date} onChange={e=>setForm(p=>({...p,date:e.target.value}))}/>
+            {subs.map(s=><Inp key={s.k} type="number" placeholder={s.l+" neti"} value={form[s.k]} onChange={e=>setForm(p=>({...p,[s.k]:e.target.value}))}/>)}
+            <div style={{fontSize:13,color:"#94A3B8"}}>Toplam: <strong style={{color:"#3B82F6"}}>{calcTotal(form)}</strong></div>
+            <Btn onClick={addExam}>Kaydet</Btn>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// İSTATİSTİK PAGE
+// ══════════════════════════════════════════════════════
+function IstatistikPage({state}){
+  const overall=calcOverall(state.topics);
+  let total=0,done=0,unclear=0;
+  for(const grades of Object.values(state.topics))
+    for(const units of Object.values(grades))
+      for(const konular of Object.values(units))
+        for(const k of Object.values(konular)){
+          total++;
+          if(k.video&&k.questions) done++;
+          if(k.unclear) unclear++;
+        }
+  const subData=Object.keys(state.topics).map(s=>({name:s,pct:calcSubjectPct(state.topics,s)})).sort((a,b)=>b.pct-a.pct);
+
+  return(
+    <div style={{display:"flex",flexDirection:"column",gap:16}}>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(120px,1fr))",gap:10}}>
+        {[
+          {l:"TYT İlerleme",v:overall+"%",c:"#3B82F6"},
+          {l:"Tamamlanan",v:done,c:"#10B981"},
+          {l:"Anlamadığım",v:unclear,c:"#EF4444"},
+          {l:"Toplam Konu",v:total,c:"#94A3B8"},
+          {l:"Deneme Sayısı",v:state.exams.length,c:"#8B5CF6"},
+          {l:"Hedefler",v:state.goals.length,c:"#F59E0B"},
+        ].map(s=>(
+          <Card key={s.l} style={{textAlign:"center"}}>
+            <div style={{fontSize:10,color:"#64748B",marginBottom:4}}>{s.l}</div>
+            <div style={{fontSize:24,fontWeight:800,color:s.c}}>{s.v}</div>
+          </Card>
+        ))}
+      </div>
+      <Card>
+        <STitle>Ders Bazında İlerleme</STitle>
+        {subData.map(s=>(
+          <div key={s.name} style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
+            <div style={{fontSize:14}}>{SUBJECT_ICONS[s.name]||"📚"}</div>
+            <div style={{width:120,fontSize:11,color:"#CBD5E1",flexShrink:0}}>{s.name}</div>
+            <div style={{flex:1}}><PBar value={s.pct} color={SUBJECT_COLORS[s.name]||"#3B82F6"}/></div>
+            <div style={{width:36,textAlign:"right",fontSize:12,fontWeight:700,color:SUBJECT_COLORS[s.name]||"#3B82F6"}}>{s.pct}%</div>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// HEDEFLER PAGE
+// ══════════════════════════════════════════════════════
+function HedeflerPage({state,dispatch}){
+  const [adding,setAdding]=useState(false);
+  const [form,setForm]=useState({title:"",target:"",current:"0",unit:"soru"});
+
+  function add(){
+    if(!form.title||!form.target) return;
+    dispatch({type:"ADD_GOAL",goal:{id:uid(),...form,target:parseFloat(form.target),current:parseFloat(form.current)||0}});
+    setAdding(false); setForm({title:"",target:"",current:"0",unit:"soru"});
+  }
+
+  return(
+    <div style={{display:"flex",flexDirection:"column",gap:16}}>
+      <div style={{display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
+        <h2 style={{fontSize:18,fontWeight:700,color:"#F8FAFC"}}>🎯 Hedeflerim</h2>
+        <Btn onClick={()=>setAdding(true)}>+ Hedef Ekle</Btn>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(250px,1fr))",gap:14}}>
+        {state.goals.map(g=>{
+          const pct=Math.min(100,Math.round(g.current/g.target*100));
+          const done=pct>=100;
+          return(
+            <Card key={g.id} style={{borderColor:done?"#10B981":undefined}}>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}>
+                <div>
+                  <div style={{fontSize:14,fontWeight:700,color:done?"#10B981":"#F8FAFC"}}>{done?"✓ ":""}{g.title}</div>
+                  <div style={{fontSize:11,color:"#64748B"}}>{g.unit}</div>
+                </div>
+                <button onClick={()=>dispatch({type:"DEL_GOAL",id:g.id})} style={{background:"none",border:"none",color:"#475569",cursor:"pointer"}}>🗑</button>
+              </div>
+              <PBar value={pct} color={done?"#10B981":"#3B82F6"}/>
+              <div style={{display:"flex",justifyContent:"space-between",marginTop:8,alignItems:"center"}}>
+                <span style={{fontSize:12,color:"#94A3B8"}}>{g.current}/{g.target} {g.unit}</span>
+                <div style={{display:"flex",gap:6}}>
+                  <button onClick={()=>dispatch({type:"UPD_GOAL",id:g.id,delta:-1})} style={{background:"#1E2A45",border:"1px solid #2D3F5E",borderRadius:6,width:28,height:28,cursor:"pointer",color:"#94A3B8",fontSize:16}}>−</button>
+                  <button onClick={()=>dispatch({type:"UPD_GOAL",id:g.id,delta:1})} style={{background:"#1E3A5F",border:"1px solid #3B82F6",borderRadius:6,width:28,height:28,cursor:"pointer",color:"#3B82F6",fontSize:16}}>+</button>
+                </div>
+              </div>
+            </Card>
+          );
+        })}
+        {!state.goals.length&&<Card style={{textAlign:"center",color:"#475569",padding:40}}>Henüz hedef eklenmedi.</Card>}
+      </div>
+      {adding&&(
+        <Modal onClose={()=>setAdding(false)} title="Yeni Hedef">
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            <Inp placeholder="Hedef başlığı" value={form.title} onChange={e=>setForm(p=>({...p,title:e.target.value}))}/>
+            <Inp type="number" placeholder="Hedef sayısı" value={form.target} onChange={e=>setForm(p=>({...p,target:e.target.value}))}/>
+            <Inp placeholder="Birim (soru, konu, deneme...)" value={form.unit} onChange={e=>setForm(p=>({...p,unit:e.target.value}))}/>
+            <Inp type="number" placeholder="Mevcut ilerleme" value={form.current} onChange={e=>setForm(p=>({...p,current:e.target.value}))}/>
+            <Btn onClick={add}>Ekle</Btn>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// ANLAMADİM PAGE
+// ══════════════════════════════════════════════════════
+function AnlamadimPage({state,dispatch}){
+  const list=getAllUnclear(state);
+  return(
+    <div style={{display:"flex",flexDirection:"column",gap:16}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <h2 style={{fontSize:18,fontWeight:700,color:"#F8FAFC"}}>⚠️ Anlamadığım Konular</h2>
+        <span style={{fontSize:13,color:"#F59E0B",fontWeight:700}}>{list.length} konu</span>
+      </div>
+      {list.length===0?(
+        <Card style={{textAlign:"center",color:"#475569",padding:40}}>
+          <div style={{fontSize:36,marginBottom:10}}>🎉</div>
+          <div>Anlamadığın konu yok! Harika!</div>
+        </Card>
+      ):(
+        <div style={{display:"flex",flexDirection:"column",gap:8}}>
+          {list.map((u,i)=>(
+            <div key={i} style={{background:"#1E2A45",border:"1px solid #EF4444",borderRadius:12,padding:"12px 16px",display:"flex",alignItems:"center",gap:12}}>
+              <div style={{width:8,height:8,borderRadius:"50%",background:"#EF4444",flexShrink:0}}/>
+              <div style={{flex:1}}>
+                <div style={{fontSize:13,fontWeight:600,color:"#FCA5A5"}}>{u.konu}</div>
+                <div style={{fontSize:11,color:"#64748B"}}>{u.sub} · {u.grade} · {u.unit}</div>
+              </div>
+              <button onClick={()=>dispatch({type:"REMOVE_UNCLEAR",sub:u.sub,grade:u.grade,unit:u.unit,konu:u.konu,tp:u.type})}
+                style={{background:"#0F2A1F",border:"1px solid #10B981",borderRadius:8,padding:"5px 12px",cursor:"pointer",color:"#10B981",fontSize:11,fontWeight:600,flexShrink:0}}>
+                ✓ Anladım
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// POMODORO PAGE
+// ══════════════════════════════════════════════════════
+function PomodoroPage({state,dispatch}){
+  const settings=state.pomodoroSettings||{work:25,shortBreak:5,longBreak:15};
+  const [mode,setMode]=useState("work");
+  const [secs,setSecs]=useState(settings.work*60);
+  const [running,setRunning]=useState(false);
+  const [sessions,setSessions]=useState(0);
+  const [editing,setEditing]=useState(false);
+  const [tmpSettings,setTmpSettings]=useState({...settings});
+  const interval=useRef(null);
+
+  const durations={work:settings.work*60, shortBreak:settings.shortBreak*60, longBreak:settings.longBreak*60};
+  const modeLabels={work:"Çalışma",shortBreak:"Kısa Mola",longBreak:"Uzun Mola"};
+  const modeColors={work:"#3B82F6",shortBreak:"#10B981",longBreak:"#8B5CF6"};
+
+  useEffect(()=>{setSecs(durations[mode]);},[mode,settings.work,settings.shortBreak,settings.longBreak]);
+
+  useEffect(()=>{
+    if(running){
+      interval.current=setInterval(()=>{
+        setSecs(s=>{
+          if(s<=1){
+            clearInterval(interval.current);
+            setRunning(false);
+            if(mode==="work"){
+              const ns=sessions+1;
+              setSessions(ns);
+              setMode(ns%4===0?"longBreak":"shortBreak");
+            } else setMode("work");
+            return durations[mode];
+          }
+          return s-1;
+        });
+      },1000);
+    } else clearInterval(interval.current);
+    return()=>clearInterval(interval.current);
+  },[running,mode]);
+
+  const fmt=(s)=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+  const total=durations[mode];
+  const pct=((total-secs)/total)*100;
+  const c=modeColors[mode];
+
+  function saveSettings(){
+    dispatch({type:"SET_POMO",settings:{work:parseInt(tmpSettings.work)||25,shortBreak:parseInt(tmpSettings.shortBreak)||5,longBreak:parseInt(tmpSettings.longBreak)||15}});
+    setEditing(false);
+  }
+
+  return(
+    <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:24,paddingTop:20}}>
+      <div style={{display:"flex",gap:8}}>
+        {Object.keys(modeLabels).map(m=>(
+          <button key={m} onClick={()=>{setMode(m);setRunning(false);}}
+            style={{background:mode===m?modeColors[m]+"22":"#1E2A45",border:`1px solid ${mode===m?modeColors[m]:"#2D3F5E"}`,borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:12,color:mode===m?modeColors[m]:"#64748B"}}>
+            {modeLabels[m]}
+          </button>
+        ))}
+      </div>
+
+      <div style={{position:"relative",width:200,height:200}}>
+        <svg width={200} height={200} style={{transform:"rotate(-90deg)"}}>
+          <circle cx={100} cy={100} r={88} fill="none" stroke="#1E2A45" strokeWidth={10}/>
+          <circle cx={100} cy={100} r={88} fill="none" stroke={c} strokeWidth={10}
+            strokeDasharray={553} strokeDashoffset={553-(pct/100)*553}
+            strokeLinecap="round" style={{transition:"stroke-dashoffset 1s linear"}}/>
+        </svg>
+        <div style={{position:"absolute",inset:0,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center"}}>
+          <div style={{fontSize:11,color:"#64748B",marginBottom:2}}>{modeLabels[mode]}</div>
+          <div style={{fontSize:44,fontWeight:800,color:"#F8FAFC",fontVariantNumeric:"tabular-nums"}}>{fmt(secs)}</div>
+          <div style={{fontSize:11,color:"#64748B",marginTop:2}}>{sessions} seans</div>
+        </div>
+      </div>
+
+      <div style={{display:"flex",gap:10}}>
+        <Btn onClick={()=>setRunning(r=>!r)} style={{minWidth:110,background:running?"#EF4444":"#3B82F6"}}>
+          {running?"⏸ Duraklat":"▶ Başlat"}
+        </Btn>
+        <button onClick={()=>{setRunning(false);setSecs(durations[mode]);}}
+          style={{background:"#1E2A45",border:"1px solid #2D3F5E",borderRadius:10,padding:"10px 16px",cursor:"pointer",color:"#94A3B8",fontSize:14}}>
+          🔄
+        </button>
+        <button onClick={()=>{setEditing(true);setTmpSettings({...settings});}}
+          style={{background:"#1E2A45",border:"1px solid #2D3F5E",borderRadius:10,padding:"10px 16px",cursor:"pointer",color:"#94A3B8",fontSize:14}}>
+          ⚙️
+        </button>
+      </div>
+
+      <div style={{background:"#1E2A45",border:"1px solid #2D3F5E",borderRadius:12,padding:"14px 20px",fontSize:12,color:"#64748B",textAlign:"center"}}>
+        <div>Çalışma: <strong style={{color:"#3B82F6"}}>{settings.work} dk</strong> · Kısa Mola: <strong style={{color:"#10B981"}}>{settings.shortBreak} dk</strong> · Uzun Mola: <strong style={{color:"#8B5CF6"}}>{settings.longBreak} dk</strong></div>
+      </div>
+
+      {editing&&(
+        <Modal onClose={()=>setEditing(false)} title="⚙️ Pomodoro Ayarları">
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <div>
+              <label style={{fontSize:12,color:"#94A3B8",display:"block",marginBottom:4}}>Çalışma süresi (dakika)</label>
+              <Inp type="number" min="1" max="120" value={tmpSettings.work} onChange={e=>setTmpSettings(p=>({...p,work:e.target.value}))}/>
+            </div>
+            <div>
+              <label style={{fontSize:12,color:"#94A3B8",display:"block",marginBottom:4}}>Kısa mola (dakika)</label>
+              <Inp type="number" min="1" max="60" value={tmpSettings.shortBreak} onChange={e=>setTmpSettings(p=>({...p,shortBreak:e.target.value}))}/>
+            </div>
+            <div>
+              <label style={{fontSize:12,color:"#94A3B8",display:"block",marginBottom:4}}>Uzun mola (dakika)</label>
+              <Inp type="number" min="1" max="60" value={tmpSettings.longBreak} onChange={e=>setTmpSettings(p=>({...p,longBreak:e.target.value}))}/>
+            </div>
+            <Btn onClick={saveSettings}>Kaydet</Btn>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// SHARED UI COMPONENTS
+// ══════════════════════════════════════════════════════
+function RadialProg({value,size=80,color="#3B82F6"}){
+  const r=(size-8)/2; const c=2*Math.PI*r; const off=c-(value/100)*c;
+  return(
+    <div style={{position:"relative",width:size,height:size,margin:"0 auto"}}>
+      <svg width={size} height={size} style={{transform:"rotate(-90deg)"}}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#1E2A45" strokeWidth={7}/>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={7}
+          strokeDasharray={c} strokeDashoffset={off} strokeLinecap="round" style={{transition:"stroke-dashoffset 0.8s"}}/>
+      </svg>
+      <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
+        <span style={{fontSize:size*0.22,fontWeight:700,color:"#F8FAFC"}}>{value}%</span>
+      </div>
+    </div>
+  );
+}
+function Card({children,style}){
+  return <div style={{background:"#1E2A45",border:"1px solid #2D3F5E",borderRadius:16,padding:16,...style}}>{children}</div>;
+}
+function STitle({children,style}){
+  return <div style={{fontSize:11,fontWeight:700,color:"#94A3B8",textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:12,...style}}>{children}</div>;
+}
+function PBar({value,color="#3B82F6",style}){
+  return <div style={{background:"#0F1629",borderRadius:99,height:5,overflow:"hidden",...style}}><div style={{background:color,height:"100%",width:Math.min(100,value)+"%",borderRadius:99,transition:"width 0.5s"}}/></div>;
+}
+function Badge({color,children}){
+  return <span style={{background:color+"22",border:`1px solid ${color}`,borderRadius:6,padding:"2px 7px",fontSize:10,color,fontWeight:600,whiteSpace:"nowrap"}}>{children}</span>;
+}
+function Inp({style,...props}){
+  return <input {...props} style={{background:"#0F1629",border:"1px solid #2D3F5E",borderRadius:10,padding:"9px 12px",color:"#F8FAFC",fontSize:13,outline:"none",width:"100%",...style}}/>;
+}
+function Btn({children,onClick,style,disabled}){
+  return <button onClick={onClick} disabled={disabled} style={{background:"#3B82F6",border:"none",borderRadius:10,padding:"9px 18px",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",opacity:disabled?0.6:1,...style}}>{children}</button>;
+}
+function ChkBtn({active,label,color,onClick}){
+  return <button onClick={onClick} style={{background:active?color+"22":"#0F1629",border:`1px solid ${active?color:"#2D3F5E"}`,borderRadius:6,padding:"3px 7px",cursor:"pointer",fontSize:10,color:active?color:"#475569",fontWeight:active?700:400,transition:"all 0.15s",whiteSpace:"nowrap"}}>{label}</button>;
+}
+function Modal({onClose,title,children}){
+  return(
+    <div style={{position:"fixed",inset:0,background:"#00000090",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100,padding:16}} onClick={onClose}>
+      <div style={{background:"#1E2A45",border:"1px solid #2D3F5E",borderRadius:20,padding:24,width:"100%",maxWidth:400,maxHeight:"90vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
+        <div style={{display:"flex",justifyContent:"space-between",marginBottom:16}}>
+          <h3 style={{fontSize:15,fontWeight:700,color:"#F8FAFC"}}>{title}</h3>
+          <button onClick={onClose} style={{background:"none",border:"none",color:"#64748B",cursor:"pointer",fontSize:18}}>✕</button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════
+// MOUNT
+// ══════════════════════════════════════════════════════
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
